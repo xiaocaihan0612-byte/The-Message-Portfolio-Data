@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ACT II · 第二幕 · 项目档案 — 个人作品集</title>
+  <meta name="description" content="第二幕 · 项目档案 — 精选项目优先展示，点击档案袋进入独立项目详情页。">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/act2.css">
+</head>
+<body>
+
+  <!-- 全站低透明度纹理叠加 -->
+  <div class="texture-overlay texture-grain" aria-hidden="true"></div>
+  <div class="texture-overlay texture-scratch" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ===== 固定导航 ===== -->
+  <nav id="site-nav" aria-label="主导航">
+    <a class="nav-brand" href="index.html">PORTFOLIO<span class="brand-dot">.</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-sec="prologue">首页</a></li>
+      <li><a href="act1.html" data-sec="act1">关于我</a></li>
+      <li><a class="active" href="act2.html" data-sec="act2">项目</a></li>
+      <li><a href="act4.html" data-sec="act4">经历</a></li>
+      <li><a href="interlude.html" data-sec="interlude">兴趣</a></li>
+      <li><a href="epilogue.html" data-sec="epilogue">联系</a></li>
+    </ul>
+    <details class="resume-menu">
+      <summary class="nav-resume" aria-label="选择简历版本">查看简历 <span aria-hidden="true">▾</span></summary>
+      <div class="resume-menu-panel">
+        <a href="assets/docs/resume-ai-product.pdf" target="_blank" rel="noopener noreferrer">查看AI产品方向简历 <span aria-hidden="true">↗</span></a>
+        <a href="assets/docs/resume-ai-research.pdf" target="_blank" rel="noopener noreferrer">查看AI科研项目方向简历 <span aria-hidden="true">↗</span></a>
+      </div>
+    </details>
+    <button id="music-toggle" class="music-toggle" aria-label="背景音乐开关" title="背景音乐">
+      <img src="assets/img/vinyl.png" alt="黑胶唱片">
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- ============================================================
+         02 ACT II · 第二幕 — 项目档案（全站核心）
+         绳扣档案袋阵列 / 精选优先 / 分类筛选 / 悬停抽出预览
+         ============================================================ -->
+    <section id="act2" class="act">
+      <div class="act-inner">
+        <div class="act-chapter">
+          <span class="act-number">02</span>
+          <span class="act-label">ACT II — SELECTED WORKS</span>
+        </div>
+        <h2 class="act-title">第二幕 · 项目档案</h2>
+        <div class="act-rule"></div>
+        <p class="works-intro">精选项目优先展示，全部项目可按分类浏览。同一个项目可拥有多个标签——点击档案袋进入独立项目详情页。</p>
+        <div class="works-filter" id="works-filter" role="group" aria-label="项目分类筛选"></div>
+        <div class="works-grid" id="works-grid"></div>
+        <p class="folder-hint">HOVER 抽出文件 · CLICK 进入项目详情</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 提示条 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/projects.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

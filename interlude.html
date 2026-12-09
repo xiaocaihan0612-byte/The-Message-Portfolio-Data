@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INTERLUDE · 幕间 · 技术之外 — 个人作品集</title>
+  <meta name="description" content="幕间 · 技术之外 — 音乐剧 / 话剧 / 网球 / 校园猫 / 小红书内容创作，镜头对准代码之外的生活。">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/interlude.css">
+</head>
+<body>
+
+  <!-- 全站低透明度纹理叠加 -->
+  <div class="texture-overlay texture-grain" aria-hidden="true"></div>
+  <div class="texture-overlay texture-scratch" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ===== 固定导航 ===== -->
+  <nav id="site-nav" aria-label="主导航">
+    <a class="nav-brand" href="index.html">PORTFOLIO<span class="brand-dot">.</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-sec="prologue">首页</a></li>
+      <li><a href="act1.html" data-sec="act1">关于我</a></li>
+      <li><a href="act2.html" data-sec="act2">项目</a></li>
+      <li><a href="act4.html" data-sec="act4">经历</a></li>
+      <li><a class="active" href="interlude.html" data-sec="interlude">兴趣</a></li>
+      <li><a href="epilogue.html" data-sec="epilogue">联系</a></li>
+    </ul>
+    <details class="resume-menu">
+      <summary class="nav-resume" aria-label="选择简历版本">查看简历 <span aria-hidden="true">▾</span></summary>
+      <div class="resume-menu-panel">
+        <a href="assets/docs/resume-ai-product.pdf" target="_blank" rel="noopener noreferrer">查看AI产品方向简历 <span aria-hidden="true">↗</span></a>
+        <a href="assets/docs/resume-ai-research.pdf" target="_blank" rel="noopener noreferrer">查看AI科研项目方向简历 <span aria-hidden="true">↗</span></a>
+      </div>
+    </details>
+    <button id="music-toggle" class="music-toggle" aria-label="背景音乐开关" title="背景音乐">
+      <img src="assets/img/vinyl.png" alt="黑胶唱片">
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- ============================================================
+         04 INTERLUDE · 幕间 — 技术之外
+         基辅-30 微型相机：按下快门 → 复古照片拼贴
+         （胶片相框 / 旧照片纸 / 胶带 / 手写字体；悬停旋转放大，点击看大图）
+         ============================================================ -->
+    <section id="interlude" class="act">
+      <div class="act-inner">
+        <div class="act-chapter">
+          <span class="act-number">04</span>
+          <span class="act-label">INTERLUDE</span>
+        </div>
+        <h2 class="act-title">幕间 · 技术之外</h2>
+        <div class="act-rule"></div>
+        <p class="interlude-lede">音乐剧 / 话剧 / 网球 / 校园猫 / 小红书内容创作——镜头对准代码之外的生活。</p>
+
+        <!-- 视图一 · 基辅-30 相机（点击展开拼贴） -->
+        <div class="interlude-stage" id="interlude-stage">
+          <button type="button" class="kiev-camera" id="kiev-camera" aria-label="按下基辅-30 微型相机的快门，展开照片拼贴">
+            <span class="cam-knob" aria-hidden="true"></span>
+            <span class="cam-shutter" aria-hidden="true"></span>
+            <span class="cam-finder" aria-hidden="true"></span>
+            <span class="cam-lens" aria-hidden="true"></span>
+            <span class="cam-ring" aria-hidden="true"></span>
+            <span class="cam-ring cam-ring--r" aria-hidden="true"></span>
+            <span class="cam-badge" aria-hidden="true">КИЕВ · 30<small>MADE IN USSR · 16mm</small></span>
+            <span class="cam-flash" aria-hidden="true"></span>
+          </button>
+          <p class="interlude-hint">按一下快门<span class="hint-flash">✦</span>看看镜头之外的我</p>
+        </div>
+
+        <!-- 视图二 · 复古照片拼贴（JS 渲染照片） -->
+        <div class="interlude-collage" id="interlude-collage" hidden>
+          <div class="collage-toolbar">
+            <span class="collage-count" id="collage-count"></span>
+            <button type="button" class="collage-rewind" id="collage-rewind">← 把胶卷卷回去</button>
+          </div>
+          <div class="collage-board" id="collage-board"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 幕间 · 照片灯箱（点击拼贴照片查看完整作品） -->
+  <div id="photo-overlay" class="photo-overlay" role="dialog" aria-modal="true" aria-label="照片大图" hidden>
+    <div class="photo-overlay__backdrop" data-close="1"></div>
+    <figure class="photo-lightbox">
+      <button type="button" class="photo-close" data-close="1" aria-label="关闭大图">✕</button>
+      <div class="photo-lightbox__img"><img id="photo-overlay-img" src="" alt=""></div>
+      <figcaption>
+        <span class="photo-lightbox__brush" id="photo-overlay-title"></span>
+        <span class="photo-lightbox__desc" id="photo-overlay-desc"></span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <!-- 提示条 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/interlude.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

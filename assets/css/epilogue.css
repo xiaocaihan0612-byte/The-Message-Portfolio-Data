@@ -1,0 +1,425 @@
+/* ============================================================
+   05 EPILOGUE · 尾声 — 期待相遇
+   全屏沉浸式 · 视频直接作为章节背景（envelope_open.webm）
+   - 红色丝绒背景已移除，章节底色为暗夜黑红
+   - .video-align 始终与视频实际渲染范围精确对齐（cover / contain 通吃），
+     信纸衬底 .lo-paper 与文字图层 .letter-overlay 都以它为基准百分比定位，
+     任何屏幕尺寸下都与视频中的信纸保持同步缩放、不偏移
+   - 衬底与文字在第 9 秒起由 JS 逐帧控制透明度浮现
+   ============================================================ */
+
+/* ---------- 信纸字体：方正粗金陵简体（全字库 woff2，本地打包） ---------- */
+@font-face {
+  font-family: "FZCuJinLing";
+  src: url("../fonts/fz-cujinling.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* ---------- 尾声氛围（去掉丝绒，暗夜底色 + 视频背景） ---------- */
+#epilogue {
+  background: #150A0D;
+}
+/* 全屏沉浸：章节自身不再留内边距，sticky 场景直接顶满导航下方 */
+#epilogue.act {
+  padding: var(--nav-h) 0 0;
+  min-height: auto;
+}
+/* ---------- 章节标题：深红色（朱砂/火漆色系），置于左下角，避开信纸文字区 ---------- */
+#epilogue .act-number,
+#epilogue .act-title { color: #9C2724; }
+#epilogue .act-label,
+#epilogue .epilogue-lede { color: #A63329; }
+#epilogue .act-rule { background: rgba(156, 39, 36, 0.72); margin: 16px 0 14px; }
+#epilogue .act-rule::after { background: #9C2724; }
+#epilogue .act-chapter { margin-bottom: 8px; }
+#epilogue .act-number { font-size: clamp(28px, 3.2vw, 44px); }
+#epilogue .act-title { font-size: clamp(21px, 2.5vw, 34px); }
+#epilogue .epilogue-lede {
+  font-size: clamp(12px, 1.1vw, 14px);
+  letter-spacing: 0.06em;
+  line-height: 1.7;
+  max-width: 100%;
+}
+
+/* ============================================================
+   滚动区间 + Sticky 全屏场景
+   ============================================================ */
+.epilogue-scroll {
+  /* 滚动区间：约 300vh，可按交互体验调整 */
+  height: 300vh;
+  position: relative;
+}
+.epilogue-sticky {
+  position: sticky;
+  top: var(--nav-h);
+  height: calc(100vh - var(--nav-h));
+  height: calc(100svh - var(--nav-h));
+}
+
+/* ---------- 场景铺满 sticky 区域，视频作全屏背景 ---------- */
+.epilogue-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: #150A0D;
+}
+
+/* video-align：与视频实际渲染范围完全重合的定位基准 */
+.video-align {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  /* cover 策略：铺满场景，等比缩放不变形（溢出部分均匀裁掉） */
+  width: max(100cqw, calc(100cqh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: size;
+}
+
+.envelope-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* 素材 16:9，与 video-align 同比例，fill 即精确贴合不变形 */
+  object-fit: fill;
+}
+
+/* ---------- 降级静态图（视频加载失败时显示最后一帧） ---------- */
+.epilogue-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  opacity: 0;
+  pointer-events: none;
+}
+.epilogue-scene.is-fallback .envelope-video { visibility: hidden; }
+.epilogue-scene.is-fallback .epilogue-fallback { opacity: 1; }
+
+/* ---------- 章节标题（左下角，深红印刷感） ---------- */
+.epilogue-head {
+  position: absolute;
+  bottom: clamp(20px, 4vh, 44px);
+  left: 0;
+  z-index: 6;
+  /* 收窄宽度，确保整块落在信纸文字区（左侧 26% 起）之外 */
+  width: min(27vw, 400px);
+  padding: 0 var(--gutter);
+  pointer-events: none;
+  /* 亮色压印描边：深红字压在深浅不一的桌面/信封上仍清晰可辨 */
+  text-shadow: 0 1px 1px rgba(240, 228, 202, 0.42);
+}
+
+/* ---------- 滚动提示（右下角，与左下角标题分列两端） ---------- */
+.epilogue-scroll-hint {
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(20px, 4vh, 44px);
+  z-index: 6;
+  margin: 0;
+  font-family: var(--f-brush);
+  font-size: clamp(16px, 2vw, 21px);
+  letter-spacing: 0.14em;
+  color: var(--paper-dim);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: opacity 0.5s ease;
+  white-space: nowrap;
+}
+.epilogue-scroll-hint::before, .epilogue-scroll-hint::after {
+  content: "";
+  width: 40px;
+  height: 1px;
+  background: var(--gold-line);
+}
+.epilogue-scroll-hint.is-hidden { opacity: 0; }
+
+/* ============================================================
+   信纸衬底 + 文字图层
+   视频最终帧中信纸矩形：左 21.5% / 右 83% / 上 2.5% / 下 93%，
+   左下角被信封遮挡（y>80% 后可见左边缘收窄至约 32–42%）。
+   ============================================================ */
+
+/* ---------- 半透明信纸衬底（与实际信纸矩形对齐，随文字一起浮现） ---------- */
+.lo-paper {
+  position: absolute;
+  left: 22%;
+  top: 3%;
+  width: 60.5%;
+  height: 89%;
+  opacity: 0;
+  will-change: opacity;
+  pointer-events: none;
+  background: linear-gradient(165deg,
+    rgba(246, 239, 220, 0.34),
+    rgba(236, 227, 201, 0.2) 70%,
+    rgba(224, 213, 184, 0.3));
+  box-shadow: 0 0 2.5cqi rgba(21, 10, 13, 0.28);
+}
+
+/* ---------- 文字图层（避开信封与左下角遮挡的内收区域） ---------- */
+.letter-overlay {
+  position: absolute;
+  left: 26.5%;
+  top: 7%;
+  width: 51%;
+  height: 83%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1cqi 1.4cqi;
+  color: #3C2F23;
+  /* 方正粗金陵简体：信件中文主体；系统已安装则直接用本地字体 */
+  font-family: "FZCuJinLing", "方正粗金陵简体", "FZJinLS-B-GB", var(--f-serif);
+  pointer-events: none;
+}
+.letter-overlay > * { position: relative; }
+
+/* ---------- 顶部：信笺抬头 ---------- */
+.lo-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4cqi;
+}
+.lo-kicker {
+  font-size: clamp(8px, 1.15cqi, 13px);
+  letter-spacing: 0.42em;
+  text-indent: 0.42em; /* 抵消末字间距，保持视觉居中 */
+  color: rgba(120, 96, 70, 0.95);
+}
+.lo-title {
+  font-family: var(--f-display); /* 西文抬头保留衬线，与中文粗金陵相衬 */
+  font-size: clamp(12px, 2.2cqi, 26px);
+  letter-spacing: 0.1em;
+  color: #2E2318;
+  line-height: 1.2;
+}
+.lo-rule {
+  width: 7cqi;
+  height: 1px;
+  margin-top: 0.3cqi;
+  background: linear-gradient(90deg, transparent, rgba(122, 29, 29, 0.55), transparent);
+}
+
+/* ---------- 书信正文：称呼顶格，段落首行缩进两字 ---------- */
+.lo-body {
+  margin-top: 1.3cqi;
+  width: 100%;
+  font-size: clamp(9px, 1.32cqi, 15px);
+  line-height: 1.78;
+  letter-spacing: 0.02em;
+  color: rgba(60, 47, 35, 0.94);
+  text-align: justify;
+  text-justify: inter-ideograph;
+}
+.lo-salutation {
+  text-align: left;
+  text-indent: 0;
+  font-size: 1.05em;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.7em;
+}
+.lo-para {
+  text-indent: 2em;
+  margin-bottom: 0.6em;
+}
+/* 结语与正文略分开 */
+.lo-para.lo-closing { margin-top: 0.9em; }
+
+/* ---------- 右下角落款 ---------- */
+.lo-sign {
+  margin-top: auto;
+  align-self: flex-end;
+  font-family: var(--f-brush);
+  font-size: clamp(11px, 1.9cqi, 22px);
+  letter-spacing: 0.08em;
+  color: #35281C;
+  line-height: 1.2;
+}
+
+/* ---------- 底部联系方式：三项均分行宽、中心严格等距，
+   紧贴「期待相遇，后会有期」下方，无分隔横线 ---------- */
+.lo-contacts {
+  pointer-events: auto;
+  margin-top: 1cqi;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  list-style: none;
+}
+.lo-contacts li {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5cqi;
+  min-width: 0;
+  cursor: pointer;
+}
+/* 整个联系项可点击复制：悬停时图标与值一起泛出朱砂色 */
+.lo-contacts li:hover .lc-icon,
+.lo-contacts li:hover .lc-label { color: #A32B2B; }
+.lo-contacts li:hover .lc-copy {
+  color: #A32B2B;
+  border-bottom-color: rgba(163, 43, 43, 0.85);
+}
+/* 复制成功：就地浮出「已复制」，无底色无边框，保持印在纸上的质感 */
+.lc-copied {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translate(-50%, 5px);
+  margin-bottom: 0.4cqi;
+  font-family: "FZCuJinLing", "方正粗金陵简体", "FZJinLS-B-GB", var(--f-serif);
+  font-size: clamp(9px, 1.15cqi, 13px);
+  letter-spacing: 0.14em;
+  color: #7A1D1D;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s var(--ease-out);
+}
+.lc-copied.show { opacity: 1; transform: translate(-50%, 0); }
+.lc-icon {
+  width: clamp(12px, 1.9cqi, 22px);
+  height: clamp(12px, 1.9cqi, 22px);
+  color: #7A1D1D;
+}
+.lc-icon svg { width: 100%; height: 100%; display: block; }
+.lc-label {
+  font-family: var(--f-mono);
+  font-size: clamp(7px, 0.95cqi, 11px);
+  letter-spacing: 0.24em;
+  color: rgba(120, 96, 70, 0.9);
+}
+.lc-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7cqi;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.lc-copy {
+  font-family: var(--f-sans);
+  font-size: clamp(8.5px, 1.18cqi, 13.5px);
+  letter-spacing: 0.02em;
+  color: #5A4A38;
+  background: none;
+  border: none;
+  border-bottom: 1px dashed rgba(122, 29, 29, 0.55);
+  padding: 0 0 1px;
+  cursor: pointer;
+  transition: color 0.3s ease;
+  white-space: nowrap;
+  user-select: text;      /* 也支持访客长按拖选手动复制 */
+  -webkit-user-select: text;
+}
+.lc-copy:hover { color: #A32B2B; }
+.lc-copy:focus-visible { outline: 1.5px dashed #7A1D1D; outline-offset: 3px; }
+.lc-action {
+  font-family: var(--f-sans);
+  font-size: clamp(7.5px, 1cqi, 11.5px);
+  letter-spacing: 0.1em;
+  color: rgba(122, 29, 29, 0.85);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(122, 29, 29, 0.4);
+  cursor: pointer;
+  background: none;
+  padding: 0 0 1px;
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+.lc-action:hover { color: #A32B2B; }
+.lc-action:focus-visible { outline: 1.5px dashed #7A1D1D; outline-offset: 3px; }
+
+/* 微信二维码（配置 qrcode 后显示） */
+.lc-qrcode {
+  display: none;
+  position: absolute;
+  bottom: 112%;
+  right: 0;
+  width: clamp(72px, 9cqi, 110px);
+  padding: 0.6cqi;
+  background: #F6EFDC;
+  border: 1px solid rgba(122, 96, 70, 0.5);
+  box-shadow: 0 8px 20px rgba(6, 1, 3, 0.4);
+}
+.lc-qrcode img { width: 100%; display: block; }
+.lc-qrcode.is-open { display: block; }
+
+/* 文字浮现由 JS 逐帧控制透明度，关闭 CSS 过渡避免与逐帧更新打架 */
+.lo-head, .lo-body, .lo-sign, .lo-contacts {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+/* ============================================================
+   响应式 / 无障碍
+   ============================================================ */
+@media (max-width: 720px) {
+  /* 窄屏改用 contain：完整显示 16:9 画面（上下留暗边），
+     避免裁掉信纸与信封边缘；文字依旧与视频同步缩放 */
+  .video-align {
+    width: min(100cqw, calc(100cqh * 16 / 9));
+  }
+  /* 长信在窄屏完整 16:9 画面内紧凑排版：隐藏装饰抬头、压缩行距与图标 */
+  .letter-overlay { left: 23%; top: 4.5%; width: 57%; height: 84%; padding: 0.5cqi 0.8cqi; }
+  .lo-head { display: none; }
+  .lo-body {
+    margin-top: 0;
+    font-size: clamp(5.5px, 1.2cqi, 9px);
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  .lo-para { margin-bottom: 0; }
+  .lo-salutation { margin-bottom: 0.1em; }
+  .lo-para.lo-closing { margin-top: 0.15em; }
+  .lo-sign { font-size: 9px; }
+  .lo-contacts {
+    margin-top: 0.4cqi;
+  }
+  .lo-contacts li { gap: 0.2cqi; }
+  .lc-copied { font-size: 7px; margin-bottom: 0; }
+  .lc-icon { width: 8px; height: 8px; }
+  .lc-label { font-size: 5.5px; }
+  .lc-copy { font-size: 6.5px; }
+  .lc-action { font-size: 6px; }
+  /* 窄屏：标题留在左下角并适当放宽，滚动提示移到右上角，避免两块相撞 */
+  .epilogue-head {
+    width: min(72vw, 300px);
+    bottom: clamp(16px, 3vh, 28px);
+  }
+  /* contain 模式下左下角为暗边，给深红字垫一层极淡的暖纸色渐隐（非色块） */
+  .epilogue-head::before {
+    content: "";
+    position: absolute;
+    inset: -14px -18px;
+    z-index: -1;
+    background: radial-gradient(ellipse at 28% 76%,
+      rgba(236, 227, 201, 0.5), rgba(236, 227, 201, 0) 76%);
+  }
+  #epilogue .act-number { font-size: 26px; }
+  #epilogue .act-title { font-size: 20px; }
+  #epilogue .epilogue-lede { font-size: 11.5px; }
+  .epilogue-scroll-hint {
+    top: clamp(14px, 3vh, 26px);
+    bottom: auto;
+    right: 12px;
+    font-size: 14px;
+    gap: 10px;
+  }
+  .epilogue-scroll-hint::before, .epilogue-scroll-hint::after { width: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .epilogue-scroll-hint { transition: none; }
+}

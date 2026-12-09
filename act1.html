@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ACT I · 第一幕 · 个人档案 — 个人作品集</title>
+  <meta name="description" content="第一幕 · 个人档案 — 从球场到代码与智能。滚动解开封线，展开复古档案袋。">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/prologue.css">
+  <link rel="stylesheet" href="assets/css/act1.css">
+</head>
+<body>
+
+  <!-- 全站低透明度纹理叠加 -->
+  <div class="texture-overlay texture-grain" aria-hidden="true"></div>
+  <div class="texture-overlay texture-scratch" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ===== 固定导航 ===== -->
+  <nav id="site-nav" aria-label="主导航">
+    <a class="nav-brand" href="index.html">PORTFOLIO<span class="brand-dot">.</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-sec="prologue">首页</a></li>
+      <li><a class="active" href="act1.html" data-sec="act1">关于我</a></li>
+      <li><a href="act2.html" data-sec="act2">项目</a></li>
+      <li><a href="act4.html" data-sec="act4">经历</a></li>
+      <li><a href="interlude.html" data-sec="interlude">兴趣</a></li>
+      <li><a href="epilogue.html" data-sec="epilogue">联系</a></li>
+    </ul>
+    <details class="resume-menu">
+      <summary class="nav-resume" aria-label="选择简历版本">查看简历 <span aria-hidden="true">▾</span></summary>
+      <div class="resume-menu-panel">
+        <a href="assets/docs/resume-ai-product.pdf" target="_blank" rel="noopener noreferrer">查看AI产品方向简历 <span aria-hidden="true">↗</span></a>
+        <a href="assets/docs/resume-ai-research.pdf" target="_blank" rel="noopener noreferrer">查看AI科研项目方向简历 <span aria-hidden="true">↗</span></a>
+      </div>
+    </details>
+    <button id="music-toggle" class="music-toggle" aria-label="背景音乐开关" title="背景音乐">
+      <img src="assets/img/vinyl.png" alt="黑胶唱片">
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- ============================================================
+         01 ACT I · 第一幕 — 个人档案（展开式牛皮档案袋）
+         滚动驱动：封盖掀起 → 双页展开 → 介绍纸抽出 → 旧照片浮现 → 红章落下
+         ============================================================ -->
+    <section id="act1" class="act act1-scroll" aria-labelledby="act1-title">
+      <div class="act1-stage">
+        <div class="act1-inner">
+
+          <header class="prologue-heading act1-head">
+            <p class="prologue-kicker">01 · ACT I</p>
+            <h2 id="act1-title" class="prologue-hero-title">第一幕<span class="title-dot"> · </span>个人档案</h2>
+            <p class="prologue-hero-sub">From the court to code and intelligence.</p>
+          </header>
+
+          <div class="archive-scene">
+            <div class="archive-folder" id="archive-folder">
+
+              <div class="folder-glow" aria-hidden="true"></div>
+
+              <!-- 左页：旧照片 + 档案编号 -->
+              <div class="folder-leaf folder-leaf--left">
+                <div class="leaf-grain" aria-hidden="true"></div>
+                <figure class="photo-card">
+                  <div class="photo-frame">
+                    <img src="assets/img/archive-portrait.jpg" alt="个人证件照">
+                  </div>
+                  <figcaption class="photo-meta">
+                    <span>PORTRAIT · 个人照片</span>
+                    <span class="photo-no">NO. A-2026-001</span>
+                  </figcaption>
+                  <span class="paperclip paperclip--photo" aria-hidden="true"></span>
+                </figure>
+                <span class="leaf-index leaf-index--left" aria-hidden="true">01 / IDENTITY</span>
+              </div>
+
+              <!-- 右页：浅色纸张上的个人介绍 -->
+              <div class="folder-leaf folder-leaf--right">
+                <div class="leaf-grain" aria-hidden="true"></div>
+                <article class="dossier-sheet">
+                  <span class="paperclip paperclip--sheet" aria-hidden="true"></span>
+                  <header class="sheet-head">
+                    <p class="sheet-kicker">PERSONAL DOSSIER · 个人档案</p>
+                    <h3>肖彩涵</h3>
+                    <p class="sheet-sub">北京体育大学 · 数据科学与大数据技术 · 28届毕业生 · 本科大三</p>
+                  </header>
+                  <div class="sheet-divider" aria-hidden="true"></div>
+                  <dl class="sheet-grid">
+                    <div class="sheet-item sheet-item--wide">
+                      <dt>学业表现</dt>
+                      <dd>GPA排名：8/80（前10%）<br>核心课程：机器学习、Python编程、人体生理信号采集、数字信号处理、计算机网络、体育数据可视化等</dd>
+                    </div>
+                    <div class="sheet-item sheet-item--wide">
+                      <dt>个人优势</dt>
+                      <dd>常年维持综测在学院前十，做事认真负责。对AI抱以极大的探索欲和热情，熟悉Codex、Cursor、WorkBuddy等vibe coding工具。遇到新鲜的创意会立马动手尝试。</dd>
+                    </div>
+                    <div class="sheet-item">
+                      <dt>求职意向</dt>
+                      <dd>AI产品实习</dd>
+                    </div>
+                  </dl>
+                  <div class="archive-stamp" aria-hidden="true">
+                    <span>已归档</span>
+                    <small>ARCHIVED · 2026</small>
+                  </div>
+                </article>
+                <span class="leaf-index leaf-index--right" aria-hidden="true">02 / PROFILE</span>
+              </div>
+
+              <!-- 中缝 / 封盖 / 标签 -->
+              <div class="folder-spine" aria-hidden="true"></div>
+              <div class="folder-cover" aria-hidden="true">
+                <span class="cover-title">PERSONAL ARCHIVE</span>
+                <span class="cover-rule"></span>
+                <span class="cover-no">FILE NO. A-2026-001</span>
+              </div>
+              <div class="folder-label" aria-hidden="true">PERSONAL ARCHIVE <span>·</span> FILE 01</div>
+
+              <video class="archive-opening" src="assets/img/archive-open-alpha.webm" poster="assets/img/secret-folder.png" muted playsinline preload="auto" aria-hidden="true"></video>
+
+            </div>
+          </div>
+
+          <p class="act1-hint"><span class="hint-line" aria-hidden="true"></span>SCROLL TO UNTIE · 向下滚动解开封线<span class="hint-line" aria-hidden="true"></span></p>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 提示条 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/act1.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

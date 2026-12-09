@@ -1,0 +1,1112 @@
+/* ============================================================
+   ACT III · 第三幕 — 成长足迹
+   三只木塞玻璃瓶 / 球形白色药壳 / 掰开成毛笔长条字条 / 字条旁浮出证书影像
+   纯 CSS 绘制，无外部图片依赖；文案与证书路径集中在 assets/js/data.js
+   ============================================================ */
+
+/* ---------- 毛笔字体（Ma Shan Zheng 开源字体 · 常用汉字子集，本地自包含） ---------- */
+@font-face {
+  font-family: "Brush Kai";
+  src: url("../fonts/brush-mashanzheng.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --f-brush: "Brush Kai", "STKaiti", "KaiTi", "Kaiti SC", "FZKai-Z03", var(--f-serif);
+  --wood-1: #6A4A33;
+  --wood-2: #3A261A;
+  --wood-3: #251710;
+  --ink-wash: #241009;
+}
+
+/* ============================================================
+   幕背景与标题区
+   ============================================================ */
+#act4.act3 {
+  background: #D6C4A1;
+  color: var(--ink);
+}
+.act3-intro {
+  max-width: 660px;
+  font-family: var(--f-serif);
+  font-size: 15px;
+  line-height: 2;
+  letter-spacing: .045em;
+  color: rgba(33, 11, 13, .76);
+}
+.act3-hint {
+  margin-top: clamp(90px, 13vh, 150px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: .22em;
+  color: rgba(51, 30, 22, .68);
+}
+.act3-hint .hint-line {
+  display: block;
+  width: 46px; height: 1px;
+  background: rgba(89, 65, 49, .45);
+}
+.act3-hint-mobile { display: none; }
+@media (max-width: 560px) {
+  .act3-hint-desktop { display: none; }
+  .act3-hint-mobile { display: inline; }
+}
+
+/* ============================================================
+   陈列台 · 木质台面
+   ============================================================ */
+.jar-shelf {
+  position: relative;
+  margin-top: clamp(40px, 6vh, 68px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  justify-items: center;
+  gap: clamp(12px, 4vw, 64px);
+  padding: 0 8px;
+  z-index: 0;
+}
+.jar-shelf::before {
+  content: "";
+  position: absolute;
+  left: -5%; right: -5%; bottom: -24px;
+  height: 52px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(92deg, rgba(255, 232, 196, .045) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, var(--wood-1), var(--wood-2) 58%, var(--wood-3));
+  border-top: 2px solid rgba(255, 231, 190, .42);
+  box-shadow:
+    0 20px 34px rgba(48, 27, 15, .38),
+    inset 0 4px 0 rgba(255, 255, 255, .07),
+    inset 0 -8px 16px rgba(0, 0, 0, .35);
+  z-index: -1;
+}
+.jar-shelf::after {
+  content: "";
+  position: absolute;
+  left: -5%; right: -5%; bottom: -28px;
+  height: 4px;
+  background: rgba(0, 0, 0, .28);
+  filter: blur(3px);
+  z-index: -2;
+}
+
+/* ============================================================
+   单只玻璃瓶
+   ============================================================ */
+.jar {
+  position: relative;
+  width: 190px;
+  height: 340px;
+  transform-origin: bottom center;
+  isolation: isolate;
+}
+.jar-shadow {
+  position: absolute;
+  left: 50%; bottom: 0;
+  width: 168px; height: 22px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(30, 16, 8, .55), transparent 72%);
+  filter: blur(4px);
+}
+
+/* —— 瓶身玻璃 —— */
+.jar-glass {
+  position: absolute;
+  left: 50%; bottom: 24px;
+  width: 158px; height: 218px;
+  transform: translateX(-50%);
+  border-radius: 46px 46px 22px 22px / 52px 52px 20px 20px;
+  background:
+    linear-gradient(96deg,
+      rgba(255, 255, 255, .58) 0%,
+      rgba(218, 236, 231, .22) 11%,
+      rgba(146, 184, 178, .10) 38%,
+      rgba(110, 152, 148, .09) 62%,
+      rgba(226, 242, 238, .20) 84%,
+      rgba(255, 255, 255, .60) 100%);
+  border: 1.5px solid rgba(255, 255, 255, .66);
+  box-shadow:
+    inset 10px 0 20px rgba(255, 255, 255, .44),
+    inset -13px 0 26px rgba(38, 74, 70, .22),
+    inset 0 -18px 24px rgba(255, 255, 255, .38),
+    inset 0 12px 20px rgba(52, 88, 84, .14),
+    0 14px 28px rgba(44, 28, 16, .30);
+  overflow: hidden;
+  transition: box-shadow .5s ease, filter .5s ease;
+}
+.jar.is-open .jar-glass {
+  box-shadow:
+    inset 10px 0 20px rgba(255, 255, 255, .50),
+    inset -13px 0 26px rgba(38, 74, 70, .20),
+    inset 0 -18px 24px rgba(255, 255, 255, .42),
+    0 14px 28px rgba(44, 28, 16, .30),
+    0 0 26px rgba(255, 241, 205, .55);
+}
+/* 左侧长条高光 */
+.jar-glass__shine {
+  position: absolute;
+  left: 14px; top: 22px; bottom: 28px;
+  width: 13px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .68), rgba(255, 255, 255, .10) 45%, rgba(255, 255, 255, .42));
+  filter: blur(2px);
+  pointer-events: none;
+}
+/* 右侧细高光 */
+.jar-glass__shine2 {
+  position: absolute;
+  right: 12px; top: 34px; bottom: 36px;
+  width: 5px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .40), transparent 60%);
+  filter: blur(1.5px);
+  pointer-events: none;
+}
+/* 瓶底厚玻璃沉积 */
+.jar-glass__bottom {
+  position: absolute;
+  left: 6px; right: 6px; bottom: 0;
+  height: 26px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(196, 222, 214, .34));
+  border-top: 1px solid rgba(255, 255, 255, .48);
+  border-radius: 0 0 20px 20px;
+  pointer-events: none;
+}
+
+/* —— 瓶颈 / 瓶口环 —— */
+.jar-neck {
+  position: absolute;
+  left: 50%; bottom: 238px;
+  width: 64px; height: 30px;
+  transform: translateX(-50%);
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(90deg,
+    rgba(255, 255, 255, .56), rgba(184, 214, 208, .16) 45%, rgba(255, 255, 255, .52));
+  border: 1.5px solid rgba(255, 255, 255, .66);
+  border-bottom: none;
+  box-shadow: inset 4px 0 8px rgba(255, 255, 255, .35), inset -4px 0 8px rgba(40, 74, 70, .18);
+  z-index: 2;
+}
+.jar-rim {
+  position: absolute;
+  left: 50%; bottom: 230px;
+  width: 76px; height: 14px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(168, 202, 196, .34));
+  border: 1.5px solid rgba(255, 255, 255, .70);
+  box-shadow: 0 3px 6px rgba(38, 26, 16, .28);
+  z-index: 3;
+}
+
+/* —— 木塞（可点击拔塞） —— */
+.jar-cork {
+  position: absolute;
+  left: 50%; bottom: 254px;
+  width: 58px; height: 42px;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: transform .58s var(--ease-out), filter .4s ease;
+  filter: drop-shadow(0 4px 5px rgba(30, 18, 10, .42));
+}
+.jar-cork:hover { filter: drop-shadow(0 5px 8px rgba(30, 18, 10, .55)) brightness(1.08); }
+.jar-cork:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 6px; border-radius: 6px; }
+.jar.is-open .jar-cork {
+  transform: translateX(-50%) translateY(-46px) rotate(-13deg);
+}
+.cork-top {
+  position: absolute;
+  left: 4px; right: 4px; top: 1px;
+  height: 13px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 34%, rgba(255, 228, 180, .55), transparent 60%),
+    linear-gradient(180deg, #B98C58, #8B6038);
+  border: 1px solid rgba(78, 48, 24, .55);
+}
+.cork-body {
+  position: absolute;
+  left: 3px; right: 3px; top: 8px; bottom: 2px;
+  clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+  background:
+    repeating-linear-gradient(94deg, rgba(74, 44, 22, .22) 0 1px, transparent 1px 6px),
+    radial-gradient(circle at 28% 20%, rgba(255, 220, 168, .32), transparent 58%),
+    linear-gradient(100deg, #A8794A, #C2955F 34%, #9A6C40 72%, #7E5330);
+  border-radius: 0 0 4px 4px;
+  box-shadow: inset 0 -6px 8px rgba(60, 34, 16, .45);
+}
+.jar-cork-label {
+  position: absolute;
+  left: 50%; top: 14px;
+  transform: translateX(-50%) rotate(-4deg);
+  font-family: var(--f-mono);
+  font-size: 7px;
+  letter-spacing: .1em;
+  color: rgba(58, 32, 14, .72);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* —— 瓶身纸标签 —— */
+.jar-label {
+  position: absolute;
+  left: 12%; right: 12%;
+  bottom: 20px;
+  height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 5px, rgba(140, 108, 66, .045) 5px 6px),
+    linear-gradient(180deg, #F1E5C9, #DFC99F);
+  border: 1px solid rgba(89, 65, 49, .55);
+  box-shadow: 0 3px 9px rgba(46, 28, 14, .34), inset 0 0 0 3px rgba(255, 255, 255, .28);
+  z-index: 4;
+  pointer-events: none;
+}
+.jar-label::before,
+.jar-label::after {
+  content: "";
+  position: absolute;
+  left: 8px; right: 8px;
+  height: 1px;
+  background: rgba(89, 65, 49, .38);
+}
+.jar-label::before { top: 7px; }
+.jar-label::after { bottom: 7px; }
+.jar-label__no {
+  font-family: var(--f-mono);
+  font-size: 8px;
+  letter-spacing: .2em;
+  color: rgba(89, 65, 49, .85);
+}
+.jar-label__zh {
+  font-family: var(--f-brush);
+  font-size: 25px;
+  line-height: 1.15;
+  color: var(--ink-wash);
+  text-shadow: 0 0 .6px rgba(36, 16, 9, .45);
+}
+.jar-label__en {
+  font-family: var(--f-mono);
+  font-size: 7.5px;
+  letter-spacing: .16em;
+  color: rgba(89, 65, 49, .82);
+}
+
+/* —— 瓶内球形白色药壳 —— */
+.jar-capsules {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.capsule {
+  position: absolute;
+  left: var(--cx);
+  bottom: var(--cy);
+  width: 40px; height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .92);
+  background: radial-gradient(circle at 32% 26%,
+    #FFFFFF 0%, #FCFAF4 38%, #E9E3D4 72%, #C9C1AC 100%);
+  box-shadow:
+    0 5px 9px rgba(42, 30, 18, .30),
+    inset -5px -6px 10px rgba(126, 114, 92, .28),
+    inset 4px 4px 7px rgba(255, 255, 255, .95);
+  cursor: pointer;
+  opacity: .72;
+  pointer-events: none;
+  overflow: hidden;
+  animation: capsule-float 3.4s ease-in-out infinite;
+  animation-delay: var(--delay);
+  transition: opacity .45s ease, transform .35s var(--ease-out), box-shadow .35s ease;
+}
+/* 一分为二的接缝 */
+.capsule::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 6%; bottom: 6%;
+  width: 1.5px;
+  background: linear-gradient(180deg, rgba(110, 98, 78, .18), rgba(104, 90, 70, .58), rgba(110, 98, 78, .18));
+  box-shadow: 1px 0 0 rgba(255, 255, 255, .82);
+}
+.capsule::before {
+  content: "";
+  position: absolute;
+  left: 18%; top: 14%;
+  width: 11px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .85);
+  filter: blur(1.5px);
+}
+@keyframes capsule-float {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -3px; }
+}
+.jar.is-open .capsule {
+  opacity: 1;
+  pointer-events: auto;
+}
+.jar.is-open .capsule:hover,
+.jar.is-open .capsule:focus-visible {
+  transform: translateY(-5px) scale(1.14);
+  box-shadow: 0 8px 14px rgba(42, 30, 18, .38), 0 0 14px rgba(255, 246, 220, .85);
+  outline: none;
+}
+.jar.is-open .capsule:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 3px; }
+.capsule.is-taken { opacity: 0; transform: scale(.4); pointer-events: none; }
+
+/* —— 瓶下小字 —— */
+.jar-caption {
+  position: absolute;
+  left: 50%; bottom: -50px;
+  transform: translateX(-50%);
+  width: 220px;
+  text-align: center;
+  font-family: var(--f-mono);
+  font-size: 9.5px;
+  letter-spacing: .16em;
+  color: rgba(40, 24, 16, .82);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.jar-caption__count { color: var(--vermilion); }
+
+/* ============================================================
+   药壳展示台（浮层）
+   ============================================================ */
+.pill-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.pill-overlay[hidden] { display: none; }
+.pill-overlay__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 7, 9, .88);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  opacity: 0;
+  transition: opacity .45s ease;
+}
+.pill-overlay.is-visible .pill-overlay__backdrop { opacity: 1; }
+
+.pill-stage {
+  position: relative;
+  flex: none;
+  width: min(1080px, 100%);
+  margin: auto;
+  background:
+    linear-gradient(180deg, rgba(46, 19, 20, .96), rgba(28, 12, 13, .98)),
+    var(--ink);
+  border: 1px solid rgba(177, 154, 115, .46);
+  box-shadow: 0 34px 90px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(255, 236, 202, .10);
+  padding: clamp(20px, 3vw, 34px);
+  opacity: 0;
+  transform: translateY(24px) scale(.97);
+  transition: opacity .45s ease, transform .55s var(--ease-out);
+}
+.pill-overlay.is-visible .pill-stage { opacity: 1; transform: translateY(0) scale(1); }
+.pill-overlay.is-closing .pill-stage { opacity: 0; transform: translateY(14px) scale(.98); }
+.pill-overlay.is-closing .pill-overlay__backdrop { opacity: 0; }
+
+.pill-stage__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(177, 154, 115, .28);
+}
+.pill-stage__kicker {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  letter-spacing: .26em;
+  color: var(--gold);
+}
+.pill-stage__title {
+  margin-top: 7px;
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: clamp(20px, 2.6vw, 27px);
+  letter-spacing: .06em;
+  color: var(--paper);
+}
+.pill-close {
+  flex: none;
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  border: 1px solid var(--gold-line-strong);
+  color: var(--paper);
+  font-size: 15px;
+  transition: background-color .3s ease, border-color .3s ease, transform .3s ease;
+}
+.pill-close:hover { background: rgba(163, 43, 43, .35); border-color: var(--vermilion); transform: rotate(90deg); }
+.pill-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* —— 木台展示面 —— */
+.pill-stage__table {
+  position: relative;
+  min-height: 400px;
+  margin-top: 22px;
+  padding: clamp(26px, 4vw, 48px) clamp(20px, 3.4vw, 44px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(250px, .85fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  background:
+    repeating-linear-gradient(92deg, rgba(255, 235, 200, .035) 0 2px, transparent 2px 10px),
+    linear-gradient(180deg, rgba(92, 62, 42, .92), rgba(38, 24, 17, .97)),
+    var(--wood-2);
+  border: 1px solid rgba(177, 154, 115, .34);
+  box-shadow: inset 0 2px 0 rgba(255, 235, 200, .12), inset 0 -14px 26px rgba(0, 0, 0, .34);
+}
+
+/* —— 左：药壳 + 长条字条 —— */
+.pill-scene {
+  position: relative;
+  height: 300px;
+  display: grid;
+  place-items: center;
+}
+.pill-scene__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+/* 字条（长条形，从中间向两侧展开） */
+.note-strip {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%) translateY(10px);
+  width: min(460px, 100%);
+  min-height: 156px;
+  padding: 20px 32px 22px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 6px, rgba(150, 118, 74, .045) 6px 7px),
+    linear-gradient(180deg, #F5EAD0 0%, #EBD9B2 62%, #DFC79C 100%);
+  border-top: 1px solid rgba(255, 255, 255, .72);
+  border-bottom: 1px solid rgba(120, 90, 54, .42);
+  box-shadow:
+    0 14px 28px rgba(20, 10, 6, .48),
+    inset 0 0 0 1px rgba(140, 106, 62, .28),
+    inset 0 0 26px rgba(160, 124, 72, .16);
+  color: var(--ink-wash);
+  clip-path: inset(0 50% 0 50%);
+  opacity: 0;
+  z-index: 2;
+  transition: clip-path .85s var(--ease-out), opacity .35s ease, transform .85s var(--ease-out);
+}
+/* 两端卷边 */
+.note-strip::before,
+.note-strip::after {
+  content: "";
+  position: absolute;
+  top: -6px; bottom: -6px;
+  width: 12px;
+  background: linear-gradient(90deg, rgba(120, 88, 48, .34), rgba(255, 250, 232, .62), transparent);
+  box-shadow: 2px 0 7px rgba(40, 22, 10, .28);
+  pointer-events: none;
+}
+.note-strip::before { left: -5px; }
+.note-strip::after { right: -5px; transform: scaleX(-1); }
+
+.is-cracked .note-strip {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+  transform: translate(-50%, -50%) translateY(0);
+}
+.note-strip__content {
+  opacity: 0;
+  transition: opacity .45s ease .42s;
+}
+.is-cracked .note-strip__content { opacity: 1; }
+.note-strip__no {
+  font-family: var(--f-mono);
+  font-size: 9px;
+  letter-spacing: .2em;
+  color: rgba(89, 65, 49, .88);
+  margin-bottom: 10px;
+}
+.note-strip__brush {
+  font-family: var(--f-brush);
+  font-size: clamp(28px, 3.2vw, 38px);
+  line-height: 1.28;
+  letter-spacing: .04em;
+  color: #1F0C07;
+  text-shadow: 0 0 .7px rgba(31, 12, 7, .55), 1px 1px 0 rgba(90, 60, 30, .10);
+  word-break: break-word;
+}
+.note-strip__title {
+  margin-top: 8px;
+  font-family: var(--f-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: rgba(48, 26, 18, .92);
+}
+.note-strip__meta {
+  margin-top: 3px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: rgba(89, 65, 49, .9);
+}
+.note-strip__desc {
+  margin-top: 10px;
+  padding-top: 9px;
+  padding-right: 56px;          /* 给右下角朱红印章留出位置，避免压字 */
+  border-top: 1px dashed rgba(120, 90, 54, .38);
+  font-size: 12px;
+  line-height: 1.85;
+  color: rgba(48, 26, 18, .82);
+}
+/* 朱红小印 */
+.note-strip__seal {
+  position: absolute;
+  right: 16px; bottom: 14px;
+  width: 42px; height: 42px;
+  display: grid; place-items: center;
+  border: 2px solid rgba(163, 43, 43, .78);
+  border-radius: 4px;
+  color: rgba(163, 43, 43, .82);
+  font-family: var(--f-brush);
+  font-size: 14px;
+  line-height: 1.05;
+  text-align: center;
+  transform: rotate(-13deg);
+  opacity: .8;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* 药壳（两半合成一个球，掰开时左右分离） */
+.pill-shell {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 92px; height: 92px;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+.is-ready .pill-shell,
+.is-cracked .pill-shell { opacity: 1; }
+.is-entering .pill-shell { animation: pill-enter .6s var(--ease-out) both; }
+@keyframes pill-enter {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 90px)) scale(.6) rotate(-18deg); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+}
+.pill-half {
+  position: absolute;
+  top: 0;
+  width: 46px; height: 92px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .9);
+  background: radial-gradient(circle at 30% 24%,
+    #FFFFFF 0%, #FCFAF4 40%, #E8E1D1 74%, #C7BFAA 100%);
+  box-shadow:
+    0 8px 16px rgba(20, 10, 6, .45),
+    inset -6px -8px 14px rgba(126, 114, 92, .26),
+    inset 5px 5px 9px rgba(255, 255, 255, .95);
+  cursor: pointer;
+  transition: transform .8s var(--ease-out), box-shadow .5s ease, opacity .6s ease;
+}
+.pill-half--l {
+  left: 0;
+  border-radius: 46px 0 0 46px;
+  border-right: none;
+  transform-origin: 100% 50%;
+}
+.pill-half--r {
+  right: 0;
+  border-radius: 0 46px 46px 0;
+  border-left: 1px solid rgba(120, 108, 88, .30);
+  transform-origin: 0 50%;
+}
+.pill-half--r::after {
+  content: "";
+  position: absolute;
+  left: 12%; top: 10%;
+  width: 12px; height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .82);
+  filter: blur(1.5px);
+}
+.pill-shell:hover .pill-half--l { transform: translateX(-4px) rotate(-3deg); }
+.pill-shell:hover .pill-half--r { transform: translateX(4px) rotate(3deg); }
+.is-cracked .pill-half--l {
+  transform: translateX(calc(-1 * var(--split, 238px))) rotate(-27deg);
+  opacity: .92;
+}
+.is-cracked .pill-half--r {
+  transform: translateX(var(--split, 238px)) rotate(27deg);
+  opacity: .92;
+}
+.is-cracked .pill-shell { z-index: 1; }
+
+/* 掰开前的提示 */
+.pill-scene__hint {
+  position: absolute;
+  left: 50%; bottom: 4px;
+  transform: translateX(-50%);
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .2em;
+  color: rgba(240, 222, 186, .72);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .4s ease;
+  pointer-events: none;
+}
+.is-ready .pill-scene__hint { opacity: 1; }
+.is-cracked .pill-scene__hint { opacity: 0; }
+
+/* —— 右：证书影像 —— */
+.cert-figure {
+  position: relative;
+  margin: 0;
+  opacity: 0;
+  transform: translateX(34px) rotate(4deg) scale(.94);
+  transition: opacity .7s ease, transform .8s var(--ease-out);
+  transition-delay: .30s;
+}
+.is-cert .cert-figure {
+  opacity: 1;
+  transform: translateX(0) rotate(-1.8deg) scale(1);
+}
+.cert-figure__frame {
+  position: relative;
+  padding: 9px;
+  background: linear-gradient(145deg, #F5EEDC, #DCCBA7);
+  border: 1px solid rgba(255, 255, 255, .6);
+  box-shadow: 0 18px 34px rgba(12, 6, 4, .55), inset 0 0 0 1px rgba(120, 90, 54, .25);
+}
+.cert-figure__frame img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 320px;          /* 竖版证书统一限高，避免撑破展示台 */
+  margin: 0 auto;
+  border: 1px solid rgba(120, 90, 54, .32);
+  background: #F3E9CF;
+}
+.cert-figure__tape {
+  position: absolute;
+  top: -13px; left: 50%;
+  width: 86px; height: 25px;
+  transform: translateX(-50%) rotate(-6deg);
+  background: rgba(226, 205, 158, .56);
+  border-left: 1px dashed rgba(255, 255, 255, .5);
+  border-right: 1px dashed rgba(255, 255, 255, .5);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .22);
+}
+.cert-figure figcaption {
+  margin-top: 20px;
+  text-align: center;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .18em;
+  color: rgba(220, 209, 185, .66);
+}
+.cert-figure__specimen {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 2px 8px;
+  border: 1px solid rgba(177, 154, 115, .45);
+  font-family: var(--f-mono);
+  font-size: 8.5px;
+  letter-spacing: .2em;
+  color: rgba(220, 209, 185, .55);
+}
+
+/* —— 底部控制 —— */
+.pill-stage__foot {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.pill-stage__tip {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .18em;
+  color: rgba(220, 209, 185, .58);
+  text-align: center;
+}
+.pill-nav {
+  flex: none;
+  padding: 9px 16px;
+  border: 1px solid var(--gold-line);
+  color: var(--paper-dim);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  transition: background-color .3s ease, color .3s ease, border-color .3s ease;
+}
+.pill-nav:hover { background: rgba(177, 154, 115, .14); color: var(--paper); border-color: var(--gold); }
+.pill-nav:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.pill-nav:disabled { opacity: .32; cursor: default; }
+.pill-nav:disabled:hover { background: none; color: var(--paper-dim); border-color: var(--gold-line); }
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media (max-width: 1000px) {
+  .pill-stage__table { grid-template-columns: minmax(0, 1.2fr) minmax(220px, .85fr); gap: 22px; }
+  .pill-scene { --split: 190px; }
+  .note-strip { width: min(390px, 100%); }
+}
+@media (max-width: 760px) {
+  .jar { transform: scale(.86); }
+  .jar-shelf { gap: 0; }
+  .pill-stage__table {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 28px 20px 34px;
+  }
+  .pill-scene { height: 260px; --split: 148px; }
+  .note-strip { width: min(340px, 100%); padding: 18px 22px; min-height: 140px; }
+  .note-strip__seal { right: 12px; bottom: 12px; width: 38px; height: 38px; font-size: 13px; }
+  .cert-figure { max-width: 340px; margin: 0 auto; }
+}
+@media (max-width: 560px) {
+  .jar-shelf {
+    display: flex;
+    justify-content: flex-start;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 0 0 26px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .jar { flex: 0 0 auto; transform: scale(.76); margin: 0 -18px; scroll-snap-align: center; }
+  .jar-caption { bottom: -46px; }
+  .act3-hint { font-size: 9.5px; letter-spacing: .12em; gap: 10px; }
+  .act3-hint .hint-line { width: 22px; }
+  .pill-overlay { padding: 10px; }
+  .pill-stage { padding: 16px; max-height: calc(100vh - 20px); }
+  .pill-stage__foot { flex-wrap: wrap; justify-content: center; }
+  .pill-stage__tip { order: 3; width: 100%; }
+  .pill-scene { --split: 118px; height: 250px; }
+  .note-strip { width: min(280px, 100%); }
+  .note-strip__brush { font-size: 25px; }
+  .note-strip__desc { font-size: 11px; }
+}
+
+/* 动效偏好：全局已在 main.css 收敛时长，这里补上入场/浮动的关闭 */
+@media (prefers-reduced-motion: reduce) {
+  .capsule { animation: none; }
+  .is-entering .pill-shell { animation: none; opacity: 1; }
+}
+
+/* ============================================================
+   右上角 · 香烟木盒密令（滚动驱动）
+   进度由 cipher.js 写入 --pA烟盒 / --pB香烟 / --pC断裂 / --pD字条
+   ============================================================ */
+
+/* ---------- sticky 滚动舞台：整幕钉在视口内，滚动只驱动右上角密令 ---------- */
+#act4.act3 {
+  padding: 0;
+  min-height: 0;
+  display: block;
+}
+.cipher-scroll {
+  position: relative;
+  /* 滚动区间：约 380vh，可按交互体验调整 */
+  height: 380vh;
+}
+.cipher-sticky {
+  position: sticky;
+  top: var(--nav-h);
+  height: calc(100vh - var(--nav-h));
+  height: calc(100svh - var(--nav-h));
+  /* 16:9 固定背景：舞台钉在视口内，滚动时背景不动，只有右上角密令动 */
+  background:
+    linear-gradient(180deg, rgba(232, 218, 190, .2), rgba(168, 143, 106, .26)),
+    url("../img/act3-bg.jpg") center / cover no-repeat,
+    #D6C4A1;
+}
+.cipher-sticky .act-inner {
+  padding: clamp(14px, 3vh, 36px) var(--gutter) 20px;
+}
+/* 玻璃瓶整体上移：瓶塞顶部（jar 内顶端下 44px）贴到导语末行正下方 */
+.cipher-sticky .jar-shelf { margin-top: clamp(-52px, -4.2vh, -34px); }
+.cipher-sticky .act3-hint { margin-top: clamp(185px, 21.5vh, 245px); }
+/* 给右上角密令场景留出水平空间，玻璃瓶整体左移避让 */
+@media (min-width: 1101px) {
+  .cipher-sticky .jar-shelf { margin-right: clamp(220px, 23vw, 340px); }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .cipher-sticky .jar-shelf { margin-right: clamp(150px, 24vw, 300px); }
+}
+
+/* ---------- 场景容器 ---------- */
+.cipher-scene {
+  position: absolute;
+  top: clamp(6px, 1.6vh, 18px);
+  right: var(--gutter);
+  width: clamp(190px, 20vw, 295px);
+  z-index: 6;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+}
+.cb-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 100 / 138;
+}
+
+/* ---------- 木盒（用户提供素材，已抠透明） ---------- */
+.cb-box {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  width: 100%;
+  height: auto;
+  z-index: 1;
+  filter: drop-shadow(0 10px 16px rgba(40, 22, 10, .28));
+}
+
+/* ---------- 第一段 · 烟盒自木盒托盘取出 ---------- */
+.cb-pack {
+  position: absolute;
+  left: 21%;
+  bottom: 24%;   /* 与左侧导语第一行平齐（烟盒顶对齐导语首行） */
+  width: 18.5%;
+  aspect-ratio: 2 / 3;
+  z-index: 3;
+  border-radius: 6.5% / 4.5%;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 32%),
+    linear-gradient(100deg, #E9DCBB, #F6EED8 42%, #DCC99E);
+  border: 1px solid rgba(96, 64, 34, .55);
+  box-shadow:
+    0 6px 12px rgba(40, 22, 10, .35),
+    inset 0 0 0 2px rgba(255, 255, 255, .26);
+  transform:
+    translate(calc((1 - var(--pA, 0)) * 12px), calc((1 - var(--pA, 0)) * 62px))
+    rotate(calc((1 - var(--pA, 0)) * -72deg))
+    scale(calc(.58 + var(--pA, 0) * .42));
+  opacity: calc(var(--pA, 0) * 2.6);
+  will-change: transform, opacity;
+}
+/* 朱红横带 */
+.cb-pack::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 17%;
+  height: 46%;
+  background: linear-gradient(100deg, #A32B2B, #8C1F1F);
+  border-top: 1px solid rgba(255, 231, 190, .42);
+  border-bottom: 1px solid rgba(60, 10, 10, .5);
+}
+.cb-pack__label {
+  position: absolute;
+  left: 50%; top: 20%;
+  transform: translateX(-50%);
+  z-index: 2;
+  writing-mode: vertical-rl;
+  letter-spacing: .14em;
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: clamp(10px, 4.6cqi, 15px);
+  line-height: 1;
+  color: #F6EAD0;
+  text-shadow: 0 1px 1px rgba(60, 8, 8, .6);
+}
+.cb-pack__en {
+  position: absolute;
+  left: 0; right: 0; bottom: 4.5%;
+  text-align: center;
+  font-family: var(--f-mono);
+  font-size: clamp(4.5px, 2.2cqi, 7px);
+  letter-spacing: .18em;
+  color: rgba(96, 64, 34, .8);
+}
+
+/* ---------- 第二段 · 香烟自烟盒抽出（藏在烟盒后，向上升出） ---------- */
+.cb-cig {
+  position: absolute;
+  left: 27.6%;
+  bottom: 24%;   /* 与烟盒同基准下移，保持「烟从盒中抽出」的衔接 */
+  width: 5.4%;
+  height: 41%;
+  z-index: 2;
+  transform: translateY(calc((1 - var(--pB, 0)) * 56%));
+  opacity: clamp(0, calc(var(--pB, 0) * 4 - .3), 1);
+  will-change: transform, opacity;
+}
+.cb-cig__paper {
+  position: absolute;
+  left: 0; right: 0;
+  top: 20%; bottom: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg,
+    #D8D2C0 0%, #FFFFFF 28%, #FBF7E8 66%, #DDD6C2 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 4px rgba(40, 22, 10, .22);
+}
+/* 烟身底端的过滤嘴接缝环 */
+.cb-cig__paper::after {
+  content: "";
+  position: absolute;
+  left: -1px; right: -1px; bottom: 24%;
+  height: 3.5%;
+  background: linear-gradient(90deg, #C8A05C, #EBCE8C 46%, #C8A05C);
+  opacity: .85;
+}
+.cb-cig__filter {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 24%;
+  border-radius: 3px 3px 4px 4px;
+  background: linear-gradient(90deg,
+    #DAD4C2 0%, #FFFFFF 30%, #FAF6E6 68%, #DED8C4 100%);
+  border: 1px solid rgba(150, 130, 90, .28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85);
+}
+/* 金色烟纸接口环 */
+.cb-cig__paper::before {
+  content: "";
+  position: absolute;
+  left: -1px; right: -1px; bottom: -1px;
+  height: 7%;
+  background: linear-gradient(90deg, #B8894B, #E3B977 46%, #B98A50);
+  border: 1px solid rgba(90, 56, 24, .45);
+  border-radius: 1px;
+}
+/* 烟头（橘色燃烧端，先出盒；第三段与白色烟身断裂飞离） */
+.cb-cig__tip {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 22%;
+  border-radius: 3px 3px 2px 2px;
+  background:
+    radial-gradient(circle at 50% 22%, rgba(255, 196, 110, .85), transparent 52%),
+    linear-gradient(90deg, #B95B1E, #E88A38 30%, #F2A44C 55%, #D97A2C 80%, #A84D18);
+  border: 1px solid rgba(140, 70, 20, .55);
+  box-shadow: inset 0 -2px 3px rgba(120, 52, 12, .4);
+  transform-origin: 24% 92%;
+  transform:
+    translate(calc(var(--pC, 0) * 30px), calc(var(--pC, 0) * -27px))
+    rotate(calc(var(--pC, 0) * 44deg));
+  opacity: calc(1 - var(--pC, 0) * .52);
+  will-change: transform, opacity;
+}
+/* 烟中纸捻（断裂后露出，字条展开后隐去） */
+.cb-note-roll {
+  position: absolute;
+  left: 12%; right: 12%;
+  top: 25%;
+  height: 16%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #D8C9A4, #F4ECD4 40%, #E2D3AC 78%, #C7B589);
+  border: 1px solid rgba(110, 88, 54, .5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+  opacity: clamp(0, calc(var(--pC, 0) * 2.6 * (1 - var(--pD, 0))), 1);
+  transform: translateX(calc((1 - var(--pC, 0)) * 4px)) rotate(calc((var(--pD, 0) - var(--pC, 0)) * 8deg));
+}
+
+/* ---------- 第四段 · 字条展开浮现（狭长单行，右端对齐场景，不挡标题） ---------- */
+.cb-note {
+  position: absolute;
+  top: 8%;
+  right: -1.6vw;
+  width: max-content;
+  max-width: min(92vw, 1200px);
+  padding: 10px 24px;
+  z-index: 6;
+  transform: rotate(-1.6deg) translateY(calc((1 - var(--pD, 0)) * 16px));
+  background:
+    repeating-linear-gradient(0deg, transparent 0 6px, rgba(150, 118, 74, .05) 6px 7px),
+    linear-gradient(180deg, #F5EAD0 0%, #EBD9B2 62%, #DFC79C 100%);
+  border-top: 1px solid rgba(255, 255, 255, .72);
+  border-bottom: 1px solid rgba(120, 90, 54, .42);
+  box-shadow:
+    0 8px 18px rgba(20, 10, 6, .38),
+    inset 0 0 0 1px rgba(140, 106, 62, .28);
+  clip-path: inset(-8px calc((1 - var(--pD, 0)) * 50%));
+  color: var(--ink-wash);
+  overflow: hidden;
+  will-change: transform, clip-path;
+}
+.cb-note__text {
+  white-space: nowrap;
+  font-family: var(--f-brush);
+  /* 随视口等比缩放：1920 屏约 50px，字条左端恰好延伸到「第三幕 · 成长足迹」标题右缘 */
+  font-size: clamp(18px, 2.6vw, 52px);
+  line-height: 1.3;
+  letter-spacing: .06em;
+  color: #1F0C07;
+  text-shadow: 0 0 .7px rgba(31, 12, 7, .55), 1px 1px 0 rgba(90, 60, 30, .1);
+  opacity: clamp(0, calc((var(--pD, 0) - .5) * 2.4), 1);
+}
+
+/* ---------- 滚动提示 ---------- */
+.cipher-hint {
+  margin-top: 10px;
+  text-align: center;
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  letter-spacing: .2em;
+  color: rgba(51, 30, 22, .72);
+  transition: opacity .5s ease, visibility .5s ease;
+}
+.cipher-hint.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1100px) {
+  .cipher-scene { width: clamp(180px, 24vw, 240px); }
+  /* 平板：字条略缩，仍保持单行且不压标题 */
+  .cb-note__text { font-size: clamp(13px, 2.1vw, 26px); }
+}
+@media (max-width: 760px) {
+  .cipher-scene { width: min(46vw, 210px); }
+  /* 竖屏：玻璃瓶串下移，给密令场景让出上方空间 */
+  .cipher-sticky .jar-shelf { margin-top: clamp(150px, 44vw, 230px); }
+  .cipher-hint { font-size: 9px; letter-spacing: .12em; }
+}
+@media (max-width: 560px) {
+  .cipher-sticky .jar-shelf { margin-top: clamp(170px, 50vw, 260px); }
+  .cb-note__text { font-size: clamp(9.5px, 4.2cqi, 12px); }
+}
+
+/* 矮视口：压缩纵向间距，保证内容钉在一屏内 */
+@media (max-height: 800px) and (min-width: 761px) {
+  .cipher-sticky .act-inner { padding-top: 10px; }
+  .cipher-sticky .jar-shelf { margin-top: -38px; }
+  .cipher-sticky .jar-shelf .jar { transform: scale(.82); transform-origin: bottom center; }
+  .cipher-sticky .act3-hint { margin-top: 64px; }
+}
+
+/* 动效偏好：密令场景变换全部由滚动进度驱动（非自动动画），无需关闭 */

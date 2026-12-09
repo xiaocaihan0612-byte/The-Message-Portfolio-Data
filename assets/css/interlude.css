@@ -1,0 +1,557 @@
+/* ============================================================
+   04 INTERLUDE · 幕间 — 技术之外
+   基辅-30 微型相机（纯 CSS 绘制）→ 按下快门 → 复古照片拼贴
+   胶片相框 / 旧照片纸 / 胶带 / 手写字体；悬停旋转放大，点击看大图
+   ============================================================ */
+
+/* ---------- 幕间氛围（深红丝绒 + 径向聚光） ---------- */
+#interlude {
+  background:
+    radial-gradient(ellipse 92% 72% at 50% 32%, rgba(122, 34, 38, 0.5), transparent 72%),
+    url("../img/velvet-bg.png") center / cover no-repeat,
+    #3B1216;
+  overflow: hidden;
+}
+#interlude .act-title { color: var(--paper); }
+#interlude .act-label { color: var(--gold); }
+#interlude .interlude-lede {
+  font-size: 15px;
+  color: var(--paper-dim);
+  letter-spacing: 0.06em;
+  max-width: 560px;
+}
+
+/* ============================================================
+   视图一 · 相机台（默认）
+   ============================================================ */
+.interlude-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: 34px 0 12px;
+  transform-origin: center 38%;
+  transition: opacity 0.44s ease, transform 0.44s var(--ease-out);
+}
+.interlude-stage[hidden] { display: none; }
+/* 相机向自身中心收缩消失：这个点就是照片墙展开的原点 */
+.interlude-stage.is-vanishing {
+  opacity: 0;
+  transform: scale(0.42);
+  pointer-events: none;
+}
+/* 卷回胶卷后相机重新浮现 */
+.interlude-stage.is-returning {
+  animation: stage-return 0.5s var(--ease-out) both;
+}
+@keyframes stage-return {
+  from { opacity: 0; transform: scale(0.42); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- 基辅-30 微型相机（纯 CSS） ---------- */
+.kiev-camera {
+  --cam-w: clamp(128px, 15vw, 168px);
+  position: relative;
+  width: var(--cam-w);
+  aspect-ratio: 150 / 252;
+  border-radius: 14px 14px 10px 10px;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  background:
+    linear-gradient(102deg,
+      #e3ddcf 0%, #bcb4a3 26%, #8f8779 52%,
+      #a49c8c 68%, #d6cfbf 88%, #b3ab9a 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 250, 0.75),
+    inset 3px 0 6px rgba(255, 255, 250, 0.22),
+    inset -4px -3px 8px rgba(38, 30, 20, 0.55),
+    0 18px 34px rgba(10, 2, 4, 0.55),
+    0 4px 10px rgba(10, 2, 4, 0.4);
+  transition: transform 0.45s var(--ease-out), box-shadow 0.45s ease;
+}
+.kiev-camera:hover {
+  transform: rotate(-1.6deg) translateY(-6px) scale(1.03);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 250, 0.75),
+    inset 3px 0 6px rgba(255, 255, 250, 0.22),
+    inset -4px -3px 8px rgba(38, 30, 20, 0.55),
+    0 26px 48px rgba(10, 2, 4, 0.65),
+    0 6px 14px rgba(10, 2, 4, 0.45);
+}
+.kiev-camera:focus-visible {
+  outline: 2px dashed var(--gold);
+  outline-offset: 8px;
+}
+
+/* 拉丝纹理层 */
+.kiev-camera::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(93deg,
+    rgba(255, 255, 250, 0.05) 0 1px,
+    rgba(40, 32, 22, 0.05) 1px 3px);
+  pointer-events: none;
+}
+
+/* 顶部过片旋钮（滚花圆盘） */
+.cam-knob {
+  position: absolute;
+  left: 12%; top: 4.5%;
+  width: 30%; aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(rgba(46, 38, 28, 0.5) 0deg 5deg, rgba(240, 235, 222, 0.5) 5deg 10deg),
+    radial-gradient(circle at 36% 32%, #efe9db, #9d9585 62%, #6e675b);
+  box-shadow:
+    inset 0 0 0 2px rgba(60, 50, 38, 0.5),
+    0 3px 7px rgba(20, 12, 8, 0.5);
+}
+.cam-knob::after {
+  content: "";
+  position: absolute; inset: 30%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 34%, #f4efe2, #877f71 78%);
+}
+
+/* 快门按钮（右上小圆柱，点击下沉） */
+.cam-shutter {
+  position: absolute;
+  right: 13%; top: 4%;
+  width: 17%; aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #f2ede0, #a89f8e 58%, #736c5e);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 250, 0.8),
+    0 4px 7px rgba(20, 12, 8, 0.55);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.kiev-camera:active .cam-shutter,
+.kiev-camera.is-shot .cam-shutter {
+  transform: translateY(3px) scale(0.94);
+  box-shadow: inset 0 2px 4px rgba(30, 22, 14, 0.6);
+}
+
+/* 取景窗（左上小方窗） */
+.cam-finder {
+  position: absolute;
+  left: 14%; top: 22%;
+  width: 26%; height: 11%;
+  border-radius: 4px;
+  background:
+    linear-gradient(150deg, rgba(150, 190, 200, 0.85), rgba(38, 52, 62, 0.95) 60%);
+  box-shadow:
+    inset 0 0 0 2px rgba(52, 44, 34, 0.75),
+    inset 0 2px 5px rgba(0, 0, 0, 0.6),
+    0 1px 2px rgba(255, 255, 250, 0.35);
+}
+.cam-finder::after {
+  content: "";
+  position: absolute; inset: 18%;
+  background: linear-gradient(120deg, rgba(210, 240, 248, 0.5), transparent 55%);
+}
+
+/* 镜头（中央同心圆） */
+.cam-lens {
+  position: absolute;
+  left: 50%; top: 46%;
+  width: 62%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle,
+      #1c2732 0 26%,
+      #2e4150 27% 34%,
+      #17222c 35% 46%,
+      #585146 47% 54%,
+      #3c372e 55% 66%,
+      #9c9484 67% 74%,
+      #55503f 75% 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(38, 32, 24, 0.85),
+    inset 0 4px 10px rgba(0, 0, 0, 0.55),
+    0 3px 9px rgba(20, 12, 8, 0.5);
+}
+.cam-lens::before {
+  content: "";
+  position: absolute; inset: 26%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%,
+      rgba(160, 205, 225, 0.75) 0 14%,
+      rgba(90, 130, 155, 0.4) 26%,
+      transparent 52%),
+    radial-gradient(circle, #14202b 0 58%, #0a121a 100%);
+}
+.cam-lens::after {
+  content: "";
+  position: absolute;
+  left: 18%; top: 12%;
+  width: 26%; height: 14%;
+  border-radius: 50%;
+  background: linear-gradient(120deg, rgba(235, 250, 255, 0.8), transparent 75%);
+  transform: rotate(-24deg);
+}
+
+/* 铭牌 */
+.cam-badge {
+  position: absolute;
+  left: 50%; top: 82%;
+  transform: translateX(-50%);
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(11px, 1.3vw, 14px);
+  letter-spacing: 0.22em;
+  color: rgba(52, 42, 30, 0.92);
+  text-shadow: 0 1px 1px rgba(240, 235, 222, 0.7);
+  white-space: nowrap;
+}
+.cam-badge small {
+  display: block;
+  font-family: var(--f-mono);
+  font-weight: 400;
+  font-size: 0.52em;
+  letter-spacing: 0.3em;
+  color: rgba(70, 58, 42, 0.72);
+  text-align: center;
+  margin-top: 2px;
+}
+
+/* 背带环 */
+.cam-ring, .cam-ring--r {
+  position: absolute;
+  top: 15%;
+  width: 7%; aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(58, 48, 36, 0.75);
+  background: transparent;
+}
+.cam-ring { left: -3.5%; }
+.cam-ring--r { right: -3.5%; }
+
+/* 快门白闪 */
+.cam-flash {
+  position: absolute;
+  left: 50%; top: 46%;
+  width: 62%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 252, 240, 0.95), rgba(255, 250, 230, 0.4) 45%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+.kiev-camera.is-shot .cam-flash { animation: cam-flash-anim 0.42s ease-out; }
+@keyframes cam-flash-anim {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.kiev-camera.is-shot { animation: cam-jolt 0.42s ease-out; }
+@keyframes cam-jolt {
+  0% { transform: none; }
+  22% { transform: translateY(3px) rotate(0.8deg) scale(0.985); }
+  60% { transform: translateY(-2px) rotate(-0.6deg); }
+  100% { transform: none; }
+}
+
+/* 相机提示文字（手写体） */
+.interlude-hint {
+  font-family: var(--f-brush);
+  font-size: clamp(19px, 2.3vw, 26px);
+  letter-spacing: 0.12em;
+  color: var(--paper-dim);
+  display: flex; align-items: center; gap: 16px;
+}
+.interlude-hint::before, .interlude-hint::after {
+  content: "";
+  width: 40px; height: 1px;
+  background: var(--gold-line);
+}
+.interlude-hint .hint-flash { color: var(--gold); font-size: 0.8em; }
+
+/* ============================================================
+   视图二 · 照片拼贴（按快门后）
+   ============================================================ */
+.interlude-collage { padding-top: 6px; }
+.interlude-collage[hidden] { display: none; }
+/* 卷回胶卷：照片收拢飞回相机原点，再切回相机视图 */
+.interlude-collage.is-closing .collage-item {
+  animation: photo-return 0.44s ease-in both;
+  animation-delay: 0s;
+}
+@keyframes photo-return {
+  from { opacity: 1; transform: rotate(var(--tilt, 0deg)) translateY(var(--drop, 0px)); }
+  to {
+    opacity: 0;
+    transform: translate(var(--from-x, 0px), var(--from-y, 0px)) scale(0.14) rotate(0deg);
+  }
+}
+
+.collage-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+.collage-count {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+}
+.collage-rewind {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--paper-dim);
+  border: 1px solid var(--gold-line-strong);
+  padding: 9px 20px;
+  transition: color 0.3s ease, background-color 0.3s ease, transform 0.3s var(--ease-out);
+}
+.collage-rewind:hover {
+  color: var(--paper);
+  background: rgba(220, 209, 185, 0.08);
+  transform: translateY(-2px);
+}
+
+/* 照片墙：丝绒墙上散落的宝丽来 */
+.collage-board {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 34px 26px;
+  padding: 40px 8px 26px;
+}
+
+.collage-item {
+  position: relative;
+  display: block;
+  width: clamp(190px, 23vw, 264px);
+  padding: 12px 12px 14px;
+  background: linear-gradient(160deg, #f2ead8, #e6dcc4 78%, #d8cdb2);
+  border: none;
+  cursor: zoom-in;
+  box-shadow:
+    0 1px 2px rgba(12, 2, 5, 0.3),
+    0 14px 26px rgba(12, 2, 5, 0.42);
+  transform: rotate(var(--tilt, 0deg)) translateY(var(--drop, 0px));
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s ease, z-index 0s;
+  /* backwards：只在延迟期间保持「相机原点」帧；动画结束后交还 transform，
+     这样 hover 的旋转放大才不会被动画最终帧压住 */
+  animation: photo-burst 0.72s var(--ease-out) backwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes photo-burst {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-x, 0px), var(--from-y, 0px)) scale(0.14) rotate(0deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--tilt, 0deg)) translateY(var(--drop, 0px));
+  }
+}
+.collage-item:hover,
+.collage-item:focus-visible {
+  transform: rotate(0.6deg) translateY(calc(var(--drop, 0px) - 8px)) scale(1.07);
+  z-index: 6;
+  box-shadow:
+    0 2px 4px rgba(12, 2, 5, 0.3),
+    0 26px 44px rgba(12, 2, 5, 0.55);
+}
+.collage-item:focus-visible { outline: 2px dashed var(--gold); outline-offset: 4px; }
+
+/* 照片本体 */
+.photo-img {
+  display: block;
+  overflow: hidden;
+  background: #191412;
+}
+.photo-img img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ar, 4 / 3);
+  object-fit: cover;
+  filter: sepia(0.16) contrast(0.97) brightness(0.99);
+  transition: filter 0.4s ease, transform 0.6s var(--ease-out);
+}
+.collage-item:hover .photo-img img {
+  filter: sepia(0.02) contrast(1.02);
+  transform: scale(1.04);
+}
+
+/* 手写标题 + 底注 */
+.photo-note {
+  display: block;
+  margin-top: 11px;
+  font-family: var(--f-brush);
+  font-size: 21px;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  color: #3a2c22;
+  text-align: center;
+}
+.photo-sub {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(90, 72, 56, 0.72);
+  text-align: center;
+}
+
+/* 胶带（顶部斜贴） */
+.tape {
+  position: absolute;
+  left: 50%; top: -13px;
+  width: 92px; height: 26px;
+  transform: translateX(-50%) rotate(var(--tape-rot, -3deg));
+  background: linear-gradient(180deg, rgba(233, 224, 196, 0.88), rgba(214, 202, 168, 0.82));
+  box-shadow: 0 2px 5px rgba(12, 2, 5, 0.28);
+  opacity: 0.92;
+  pointer-events: none;
+}
+.tape::before, .tape::after {
+  content: "";
+  position: absolute; top: 0; bottom: 0;
+  width: 7px;
+  background: linear-gradient(180deg, rgba(120, 104, 76, 0.16), transparent);
+}
+.tape::before { left: 0; }
+.tape::after { right: 0; }
+
+/* 胶片相框变体：黑框 + 上下齿孔 */
+.collage-item--film {
+  background: #171311;
+  padding: 26px 14px 18px;
+}
+.collage-item--film::before,
+.collage-item--film::after {
+  content: "";
+  position: absolute; left: 10px; right: 10px;
+  height: 9px;
+  background: repeating-linear-gradient(90deg,
+    transparent 0 7px,
+    rgba(226, 216, 192, 0.92) 7px 15px,
+    transparent 15px 22px);
+}
+.collage-item--film::before { top: 8px; }
+.collage-item--film::after { bottom: 8px; }
+.collage-item--film .photo-img {
+  border: 1px solid rgba(226, 216, 192, 0.28);
+}
+.collage-item--film .photo-note {
+  color: #d9cfb4;
+  margin-top: 12px;
+}
+.collage-item--film .photo-sub { color: rgba(217, 207, 180, 0.55); }
+.collage-item--film .tape {
+  background: linear-gradient(180deg, rgba(210, 200, 172, 0.8), rgba(190, 178, 146, 0.74));
+}
+
+/* 竖版照片略窄，避免过高 */
+.collage-item--portrait { width: clamp(158px, 18vw, 210px); }
+
+/* ============================================================
+   灯箱 · 查看完整作品
+   ============================================================ */
+.photo-overlay {
+  position: fixed; inset: 0;
+  z-index: 2600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5vh var(--gutter);
+}
+.photo-overlay[hidden] { display: none; }
+.photo-overlay__backdrop {
+  position: absolute; inset: 0;
+  background: rgba(12, 2, 5, 0.88);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.photo-lightbox {
+  position: relative;
+  max-width: min(1080px, 92vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 14px 18px;
+  background: linear-gradient(160deg, #f2ead8, #e6dcc4 80%, #d8cdb2);
+  box-shadow: 0 30px 70px rgba(5, 1, 3, 0.7);
+  transform: rotate(-0.5deg);
+  animation: lightbox-in 0.4s var(--ease-out) both;
+}
+@keyframes lightbox-in {
+  from { opacity: 0; transform: rotate(-0.5deg) translateY(24px) scale(0.94); }
+  to { opacity: 1; transform: rotate(-0.5deg); }
+}
+.photo-lightbox__img {
+  max-height: 72vh;
+  overflow: hidden;
+  background: #191412;
+}
+.photo-lightbox__img img {
+  display: block;
+  max-width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+}
+.photo-lightbox figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.photo-lightbox__brush {
+  font-family: var(--f-brush);
+  font-size: clamp(24px, 3vw, 32px);
+  letter-spacing: 0.08em;
+  color: #3a2c22;
+}
+.photo-lightbox__desc {
+  font-size: 14px;
+  line-height: 1.8;
+  letter-spacing: 0.04em;
+  color: rgba(74, 58, 44, 0.88);
+  max-width: 620px;
+}
+.photo-close {
+  position: absolute;
+  right: 10px; top: 10px;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(89, 65, 49, 0.5);
+  color: #4a3a2c;
+  background: rgba(242, 234, 216, 0.9);
+  font-size: 15px;
+  line-height: 1;
+  transition: background-color 0.3s ease, transform 0.3s var(--ease-out);
+}
+.photo-close:hover { background: #fff; transform: rotate(90deg); }
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media (max-width: 720px) {
+  .interlude-stage { gap: 22px; padding-top: 22px; }
+  .collage-board { gap: 30px 20px; padding-top: 30px; }
+  .collage-item { --drop: 0px; width: clamp(160px, 44vw, 230px); }
+  .collage-item--portrait { width: clamp(130px, 34vw, 180px); }
+  .photo-note { font-size: 18px; }
+  .photo-lightbox { max-width: 94vw; }
+  .photo-lightbox__img { max-height: 58vh; }
+  .photo-lightbox__img img { max-height: 58vh; }
+  .interlude-hint { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collage-item, .interlude-collage.is-closing .collage-item,
+  .interlude-stage.is-returning, .photo-lightbox,
+  .kiev-camera.is-shot, .kiev-camera.is-shot .cam-flash { animation: none; }
+  .interlude-stage, .kiev-camera, .collage-item, .photo-img img, .cam-shutter { transition: none; }
+}

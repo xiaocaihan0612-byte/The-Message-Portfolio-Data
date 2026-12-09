@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ACT III · 第三幕 · 成长足迹 — 个人作品集</title>
+  <meta name="description" content="第三幕 · 成长足迹 — 三只封着木塞的玻璃瓶，装着球形药壳；掰开读字条，看当年那张证书。">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/act3.css">
+</head>
+<body>
+
+  <!-- 全站低透明度纹理叠加 -->
+  <div class="texture-overlay texture-grain" aria-hidden="true"></div>
+  <div class="texture-overlay texture-scratch" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ===== 固定导航 ===== -->
+  <nav id="site-nav" aria-label="主导航">
+    <a class="nav-brand" href="index.html">PORTFOLIO<span class="brand-dot">.</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-sec="prologue">首页</a></li>
+      <li><a href="act1.html" data-sec="act1">关于我</a></li>
+      <li><a href="act2.html" data-sec="act2">项目</a></li>
+      <li><a class="active" href="act4.html" data-sec="act4">经历</a></li>
+      <li><a href="interlude.html" data-sec="interlude">兴趣</a></li>
+      <li><a href="epilogue.html" data-sec="epilogue">联系</a></li>
+    </ul>
+    <details class="resume-menu">
+      <summary class="nav-resume" aria-label="选择简历版本">查看简历 <span aria-hidden="true">▾</span></summary>
+      <div class="resume-menu-panel">
+        <a href="assets/docs/resume-ai-product.pdf" target="_blank" rel="noopener noreferrer">查看AI产品方向简历 <span aria-hidden="true">↗</span></a>
+        <a href="assets/docs/resume-ai-research.pdf" target="_blank" rel="noopener noreferrer">查看AI科研项目方向简历 <span aria-hidden="true">↗</span></a>
+      </div>
+    </details>
+    <button id="music-toggle" class="music-toggle" aria-label="背景音乐开关" title="背景音乐">
+      <img src="assets/img/vinyl.png" alt="黑胶唱片">
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- ============================================================
+         03 ACT III · 第三幕 — 成长足迹
+         三只木塞玻璃瓶 / 球形药壳 / 掰开成毛笔字条 / 字条旁浮出证书影像
+         右上角：香烟木盒滚动密令（木盒→烟盒→香烟→字条），读完才解锁拔塞掰壳
+         ============================================================ -->
+    <section id="act4" class="act act3">
+      <div class="cipher-scroll" id="cipher-scroll">
+        <div class="cipher-sticky">
+          <div class="act-inner">
+            <div class="act-chapter">
+              <span class="act-number">03</span>
+              <span class="act-label">ACT III — FOOTPRINTS</span>
+            </div>
+            <h2 class="act-title">第三幕 · 成长足迹</h2>
+            <div class="act-rule"></div>
+            <p class="act3-intro">三只封着木塞的玻璃瓶，装着这些年攒下来的球形药壳。拔开塞子，取一枚掰成两半——里面卷着一纸毛笔字条，字条旁，是当时的那张证书。</p>
+
+            <!-- 陈列台：由 act3.js 依据 PORTFOLIO_GROWTH 生成 -->
+            <div class="jar-shelf" id="jar-shelf" aria-label="成长足迹玻璃瓶陈列"></div>
+
+            <p class="act3-hint">
+              <span class="hint-line" aria-hidden="true"></span>
+              <span class="act3-hint-desktop">CLICK 拔塞 · 取药壳 · 掰开读字条</span>
+              <span class="act3-hint-mobile">左右滑动看三瓶 · 点瓶拔塞 · 掰开药壳读字条</span>
+              <span class="hint-line" aria-hidden="true"></span>
+            </p>
+          </div>
+
+          <!-- 右上角：香烟木盒密令（滚动驱动，由 cipher.js 映射进度） -->
+          <div class="cipher-scene" id="cipher-scene" aria-hidden="true">
+            <div class="cb-stage">
+              <!-- 字条（第四段展开浮现，狭长单行） -->
+              <div class="cb-note">
+                <p class="cb-note__text">速告同志，拔瓶塞，剖药丸，内藏天地。</p>
+              </div>
+              <!-- 香烟（第二段抽出，第三段烟头断裂露纸捻） -->
+              <div class="cb-cig">
+                <span class="cb-cig__tip" aria-hidden="true"></span>
+                <span class="cb-note-roll" aria-hidden="true"></span>
+                <span class="cb-cig__paper" aria-hidden="true"></span>
+                <span class="cb-cig__filter" aria-hidden="true"></span>
+              </div>
+              <!-- 烟盒（第一段自木盒托盘取出） -->
+              <div class="cb-pack">
+                <span class="cb-pack__label" aria-hidden="true">風聲牌</span>
+                <span class="cb-pack__en" aria-hidden="true">CIGARETTES</span>
+              </div>
+              <!-- 香烟木盒 -->
+              <img class="cb-box" src="assets/img/cigarette-box.png" alt="" loading="eager">
+            </div>
+            <p class="cipher-hint" id="cipher-hint">向下滚动<span aria-hidden="true"> ✦ </span>启封香烟密令</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 第三幕 · 药壳展示台（掰开 → 字条 → 证书影像） -->
+  <div id="pill-overlay" class="pill-overlay" role="dialog" aria-modal="true" aria-labelledby="pill-stage-title" hidden>
+    <div class="pill-overlay__backdrop" data-close="1"></div>
+    <div class="pill-stage" id="pill-stage">
+      <header class="pill-stage__head">
+        <div class="pill-stage__heading">
+          <p class="pill-stage__kicker" id="pill-stage-kicker"></p>
+          <h3 class="pill-stage__title" id="pill-stage-title"></h3>
+        </div>
+        <button type="button" class="pill-close" data-close="1" aria-label="收起字条并关闭">✕</button>
+      </header>
+      <div class="pill-stage__table" id="pill-stage-table"></div>
+      <footer class="pill-stage__foot">
+        <button type="button" class="pill-nav" id="pill-prev">← 上一枚</button>
+        <p class="pill-stage__tip" id="pill-stage-tip">点击药壳 · 掰开</p>
+        <button type="button" class="pill-nav" id="pill-next">下一枚 →</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 提示条 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/act3.js"></script>
+  <script src="assets/js/cipher.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

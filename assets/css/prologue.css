@@ -1,0 +1,313 @@
+/* ============================================================
+   PROLOGUE · 序章 — 全屏舞台式首屏 V2
+   左上角标题 / 大型工牌（三层：纸-文字-PNG）/ 人物右侧
+   工牌 PNG 586x800：内洞为顺时针倾斜 4.6° 的旋转矩形
+   （内洞 450x265，中心 50% / 72.7%；卡套区 y401-799）
+   ============================================================ */
+
+#prologue {
+  /* 工牌整体上移量：使银色金属卡扣紧贴导航栏下沿，卡扣上方多余皮带藏入导航栏后方。
+     按 1631×928 实机截图取 80px；如需微调，只改这一个值即可（悬挂支点会联动）。 */
+  --badge-rise: 80px;
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 620px;
+  padding: var(--nav-h) 0 0;
+  display: flex;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* 深红丝绒背景（16:9）+ 暗部渐变 */
+#prologue::before {
+  content: "";
+  position: absolute; inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 118% 88% at 74% 34%, rgba(163, 43, 43, 0.22), transparent 58%),
+    linear-gradient(100deg, rgba(12, 2, 4, 0.82) 0%, rgba(12, 2, 4, 0.34) 46%, rgba(12, 2, 4, 0.22) 100%),
+    url("../img/velvet-bg-169.png");
+  background-size: auto, auto, cover;
+  background-position: center, center, 74% 42%;
+}
+.prologue-entrance {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ================= 标题：左上角（绝对定位） ================= */
+.prologue-heading {
+  position: absolute;
+  top: calc(var(--nav-h) + 10px);
+  left: calc(var(--gutter) + 26px);
+  width: clamp(230px, 24vw, 380px);
+  z-index: 3;
+  animation: fade-up 1s var(--ease-out) 0.4s both;
+}
+.prologue-kicker {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.prologue-hero-title {
+  font-family: var(--f-serif);
+  font-weight: 900;
+  font-size: clamp(24px, 2.4vw, 36px);
+  letter-spacing: 0.07em;
+  line-height: 1.24;
+}
+.prologue-hero-title .title-dot { color: var(--vermilion); }
+.prologue-hero-sub {
+  margin-top: 4px;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: clamp(11px, 1.1vw, 15px);
+  letter-spacing: 0.16em;
+  color: var(--gold);
+}
+
+/* ================= 主区：左侧大工牌 + 右侧人物 ================= */
+.prologue-inner {
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(12px, 2.4vw, 48px);
+  padding: 0 var(--gutter) 0 calc(var(--gutter) + 26px);
+  align-items: stretch;
+}
+
+/* —— 左列：工牌（皮带顶接导航）+ 按钮组 —— */
+.prologue-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+}
+/* 工牌列：整体水平定位由 JS 按 "archive" 位置计算（大小保持不变） */
+.badge-column {
+  position: relative;
+  left: var(--badge-offset, 0px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ===== 工牌容器（皮带顶端伸入导航底边，整体摆动；容器查询字号联动） ===== */
+.badge-wrap {
+  position: relative;
+  /* 整体上移：让银色金属卡扣紧贴导航栏下沿，卡扣上方多余的皮带
+     （皮带 / 卡扣 / 卡套 / 纸张 / 文字全部封装在本容器内）一并上移，
+     藏进导航栏后方。用 top 做视觉位移，不改变文档流 → 下方按钮保持原位，
+     也不参与 transform 动画 → 摆动幅度、落下动画完全不变。 */
+  top: calc(0px - var(--badge-rise));
+  container-type: size; /* 子元素字号用 cqw 随工牌整体缩放 */
+  height: min(calc(100dvh - 108px), 1100px);
+  aspect-ratio: 586 / 800;
+  margin: -14px 0 clamp(4px, 0.8vh, 10px);
+  /* 支点相对容器定位，随容器一起上移 → 自动重新锚定到导航栏后方的
+     真实悬挂点；摆动时皮带顶端恒定，始终连着导航栏，不会脱离。
+     旋转角度/摆动效果保持不变。 */
+  transform-origin: 50% 0;
+  animation:
+    badge-drop 0.9s var(--ease-out) 0.3s both,
+    badge-swing 7.5s ease-in-out 1.6s infinite;
+}
+@keyframes badge-drop {
+  0%   { transform: translateY(-60px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes badge-swing {
+  0%, 100% { transform: rotate(0deg); }
+  22%      { transform: rotate(0.85deg); }
+  58%      { transform: rotate(-0.75deg); }
+}
+
+/* —— 第一层（底）：泛黄复古档案纸 ——
+   内洞 450x265 中心(293,581)=50%/72.7%，角度 +4.6deg；
+   纸张出血压过内洞边缘，被皮质边框（顶层 PNG）遮挡 */
+.badge-paper {
+  position: absolute;
+  left: 50%;
+  top: 72.7%;
+  width: 85%;      /* 500/586 出血 */
+  height: 37%;     /* 296/800 出血 */
+  transform: translate(-50%, -50%) rotate(4.6deg);
+  background:
+    radial-gradient(ellipse 90% 90% at 50% 40%, rgba(255, 250, 235, 0.28), transparent 72%),
+    url("../img/paper-2.png") center / cover;
+  box-shadow:
+    inset 0 0 18px rgba(89, 65, 49, 0.30),
+    inset 0 0 2px rgba(89, 65, 49, 0.35);
+  z-index: 1;
+}
+/* —— 第二层（中）：HTML 个人信息文字（纸张之上） ——
+   字号用 cqw（相对工牌容器宽）联动缩放，px 值为不支持容器查询时的回退 */
+.badge-text {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: #000;
+  padding: 3% 5%;
+  gap: 0.55cqw;
+}
+.badge-tag {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-size: 1.9cqw;
+  letter-spacing: 0.26em;
+  color: #000;
+  display: flex; align-items: center; gap: 1.6cqw;
+  white-space: nowrap;
+}
+.badge-tag::before, .badge-tag::after {
+  content: "";
+  width: 3.2cqw;
+  height: 1px;
+  background: rgba(89, 65, 49, 0.45);
+}
+.badge-name {
+  font-family: var(--f-serif);
+  font-weight: 700;
+  font-size: 24px;
+  font-size: 5.1cqw;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.badge-divider {
+  width: 34%;
+  height: 1px;
+  background: rgba(89, 65, 49, 0.42);
+  margin: 0.8cqw 0;
+}
+.badge-rows {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.7cqw 2.2cqw;
+  justify-content: center;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.badge-rows dt {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-size: 1.8cqw;
+  letter-spacing: 0.14em;
+  color: #000;
+  text-align: right;
+}
+.badge-rows dd {
+  font-family: var(--f-sans);
+  font-weight: 400;
+  font-size: 13px;
+  font-size: 2.35cqw;
+  letter-spacing: 0.05em;
+  color: #000;
+  text-align: left;
+}
+/* —— 第三层（顶）：透明底工牌 PNG 原图（完整保留皮质细节） —— */
+.badge-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+.badge-shadow {
+  position: absolute;
+  inset: 4% 2% 0;
+  z-index: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 68%, rgba(8, 1, 2, 0.55), transparent 72%);
+  filter: blur(10px);
+}
+
+.next-wave {
+  --wave-y: calc(100% - 70px);
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+#prologue.ready-for-next .next-wave {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.next-wave::before,
+.next-wave::after,
+.next-wave-ring {
+  position: absolute;
+  left: 50%;
+  top: var(--wave-y);
+  width: clamp(96px, 10vw, 160px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(236, 226, 205, 0.7);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 20px rgba(236, 226, 205, 0.13), inset 0 0 15px rgba(236, 226, 205, 0.08);
+  transform: translate(-50%, -50%);
+  animation: wave-glow 2.5s ease-in-out infinite;
+}
+.next-wave::before, .next-wave::after { content: ""; }
+.next-wave::before { width: clamp(150px, 18vw, 260px); animation-delay: -0.8s; }
+.next-wave::after { width: clamp(210px, 24vw, 340px); animation-delay: -1.6s; }
+@keyframes wave-glow {
+  0%, 100% { opacity: 0.22; transform: translate(-50%, -50%) scale(0.95); }
+  50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.05); }
+}
+.next-wave-label {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--paper);
+  white-space: nowrap;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ================= 响应式（移动端允许滚动，完整适配在 Phase 5） ================= */
+@media (max-width: 900px) {
+  /* 移动端为堆叠布局、工牌不悬挂于导航栏，取消上移以免影响构图 */
+  #prologue { --badge-rise: 0px; height: auto; min-height: 100dvh; padding-bottom: 76px; }
+  .prologue-heading {
+    position: static;
+    width: auto;
+    margin: 10px var(--gutter) 4px calc(var(--gutter) + 22px);
+  }
+  .prologue-inner {
+    grid-template-columns: 1fr;
+    padding: 0 var(--gutter) 0 calc(var(--gutter) + 22px);
+    gap: 4px;
+  }
+  .prologue-left { padding-left: 0; align-items: center; }
+  .badge-wrap { height: clamp(360px, 52vh, 480px); margin-top: 8px; }
+}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EPILOGUE · 尾声 · 期待相遇 — 个人作品集</title>
+  <meta name="description" content="尾声 · 期待相遇 — 点击火漆启封信笺，或直接通过邮件 / 电话 / 微信联系。">
+  <link rel="preload" href="assets/fonts/fz-cujinling.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/epilogue.css">
+</head>
+<body>
+
+  <!-- 全站低透明度纹理叠加 -->
+  <div class="texture-overlay texture-grain" aria-hidden="true"></div>
+  <div class="texture-overlay texture-scratch" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ===== 固定导航 ===== -->
+  <nav id="site-nav" aria-label="主导航">
+    <a class="nav-brand" href="index.html">PORTFOLIO<span class="brand-dot">.</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-sec="prologue">首页</a></li>
+      <li><a href="act1.html" data-sec="act1">关于我</a></li>
+      <li><a href="act2.html" data-sec="act2">项目</a></li>
+      <li><a href="act4.html" data-sec="act4">经历</a></li>
+      <li><a href="interlude.html" data-sec="interlude">兴趣</a></li>
+      <li><a class="active" href="epilogue.html" data-sec="epilogue">联系</a></li>
+    </ul>
+    <details class="resume-menu">
+      <summary class="nav-resume" aria-label="选择简历版本">查看简历 <span aria-hidden="true">▾</span></summary>
+      <div class="resume-menu-panel">
+        <a href="assets/docs/resume-ai-product.pdf" target="_blank" rel="noopener noreferrer">查看AI产品方向简历 <span aria-hidden="true">↗</span></a>
+        <a href="assets/docs/resume-ai-research.pdf" target="_blank" rel="noopener noreferrer">查看AI科研项目方向简历 <span aria-hidden="true">↗</span></a>
+      </div>
+    </details>
+    <button id="music-toggle" class="music-toggle" aria-label="背景音乐开关" title="背景音乐">
+      <img src="assets/img/vinyl.png" alt="黑胶唱片">
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- ============================================================
+         05 EPILOGUE · 尾声 — 期待相遇
+         全屏沉浸式：envelope_open.webm 直接作为章节背景（铺满可视区域，
+         保持 16:9 不变形）；滚动驱动播放，第 9 秒起信纸文字浮现。
+         信纸文案与联系方式集中在 assets/js/epilogue.js 的 LETTER 配置对象。
+         ============================================================ -->
+    <section id="epilogue" class="act act--flush">
+      <div class="epilogue-scroll" id="epilogue-scroll">
+        <div class="epilogue-sticky">
+
+          <!-- 视频背景场景（铺满 sticky 区域，video-align 与视频实际渲染范围精确对齐） -->
+          <div class="epilogue-scene" id="epilogue-scene">
+            <div class="video-align">
+              <video id="envelope-video" class="envelope-video" preload="auto" muted playsinline
+                     src="assets/video/envelope_open.webm"></video>
+              <!-- 视频加载失败降级：最后一帧静态图 + 完整信件 -->
+              <img class="epilogue-fallback" id="epilogue-fallback"
+                   src="assets/img/envelope-open-last.png" alt="" aria-hidden="true">
+              <!-- 半透明信纸衬底（跟随第 9 秒文字一起浮现） -->
+              <span class="lo-paper" aria-hidden="true"></span>
+              <!-- 信纸文字图层（由 epilogue.js 依据 LETTER 配置渲染） -->
+              <div class="letter-overlay" id="letter-overlay"></div>
+            </div>
+          </div>
+
+          <!-- 章节标题（深红色，置于左下角，避开信纸上的文字） -->
+          <header class="epilogue-head">
+            <div class="act-chapter">
+              <span class="act-number">05</span>
+              <span class="act-label">EPILOGUE</span>
+            </div>
+            <h2 class="act-title">尾声 · 期待相遇</h2>
+            <div class="act-rule"></div>
+            <p class="epilogue-lede">故事的最后一页，也是下一章的开头。慢慢向下滚动，展开这封写给你的信。</p>
+          </header>
+
+          <p class="epilogue-scroll-hint" id="epilogue-scroll-hint">
+            向下滚动<span aria-hidden="true"> ✦ </span>展开这封信
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 提示条 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/epilogue.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROLOGUE · 初次见面 — 个人作品集</title>
+  <meta name="description" content="个人求职作品集 — 数据科学与大数据技术 · AI 应用与软硬件开发。音乐剧式章节叙事，复古档案式视觉设计。">
+  <!-- 字体全部本地化（GitHub Pages 自包含，无外网依赖） -->
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/prologue.css">
+</head>
+<body>
+
+  <!-- 全站低透明度纹理叠加 -->
+  <div class="texture-overlay texture-grain" aria-hidden="true"></div>
+  <div class="texture-overlay texture-scratch" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ===== 固定导航 ===== -->
+  <nav id="site-nav" aria-label="主导航">
+    <a class="nav-brand" href="index.html">PORTFOLIO<span class="brand-dot">.</span></a>
+    <ul class="nav-links">
+      <li><a class="active" href="index.html" data-sec="prologue">首页</a></li>
+      <li><a href="act1.html" data-sec="act1">关于我</a></li>
+      <li><a href="act2.html" data-sec="act2">项目</a></li>
+      <li><a href="act4.html" data-sec="act4">经历</a></li>
+      <li><a href="interlude.html" data-sec="interlude">兴趣</a></li>
+      <li><a href="epilogue.html" data-sec="epilogue">联系</a></li>
+    </ul>
+    <details class="resume-menu">
+      <summary class="nav-resume" aria-label="选择简历版本">查看简历 <span aria-hidden="true">▾</span></summary>
+      <div class="resume-menu-panel">
+        <a href="assets/docs/resume-ai-product.pdf" target="_blank" rel="noopener noreferrer">查看AI产品方向简历 <span aria-hidden="true">↗</span></a>
+        <a href="assets/docs/resume-ai-research.pdf" target="_blank" rel="noopener noreferrer">查看AI科研项目方向简历 <span aria-hidden="true">↗</span></a>
+      </div>
+    </details>
+    <button id="music-toggle" class="music-toggle" aria-label="背景音乐开关" title="背景音乐">
+      <img src="assets/img/vinyl.png" alt="黑胶唱片">
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- ============================================================
+         00 PROLOGUE · 序章 — 首页（全屏舞台式首屏 V2）
+         左上角标题 / 大型三层工牌（纸-文字-PNG）/ 人物居中偏右
+         ============================================================ -->
+    <section id="prologue" class="act">
+      <video class="prologue-entrance" src="assets/img/entrance-full.webm" poster="assets/img/entrance-full-last.png" autoplay muted playsinline preload="auto" aria-hidden="true"></video>
+
+      <!-- 标题：左上角 -->
+      <header class="prologue-heading">
+        <p class="prologue-kicker">00 · PROLOGUE</p>
+        <h1 class="prologue-hero-title">序章<span class="title-dot"> · </span>初次见面</h1>
+        <p class="prologue-hero-sub">Nice to meet you, here is my personal archive.</p>
+      </header>
+
+      <div class="prologue-inner">
+
+        <!-- 左：大型工牌（悬挂于导航下方） -->
+        <div class="prologue-left">
+          <div class="badge-column" id="badge-column">
+
+          <div class="badge-wrap" aria-label="个人信息工牌">
+            <div class="badge-shadow" aria-hidden="true"></div>
+            <!-- 第一层：泛黄复古档案纸（出血被皮质边框遮挡） -->
+            <div class="badge-paper">
+              <!-- 第二层：HTML 个人信息文字 -->
+              <div class="badge-text">
+                <p class="badge-tag">PERSONAL ARCHIVE · 个人档案</p>
+                <div class="badge-name">肖彩涵</div>
+                <div class="badge-divider" aria-hidden="true"></div>
+                <dl class="badge-rows">
+                  <dt>院校</dt><dd>北京体育大学</dd>
+                  <dt>专业</dt><dd>数据科学与大数据技术</dd>
+                  <dt>年级</dt><dd>28届</dd>
+                  <dt>到岗时间</dt><dd>2026年12月</dd>
+                  <dt>实习安排</dt><dd>每周4–5天，最长6个月</dd>
+                </dl>
+              </div>
+            </div>
+            <!-- 第三层：透明底工牌 PNG 原图 -->
+            <img class="badge-img" src="assets/img/badge.png" alt="皮质工牌">
+          </div>
+
+          </div><!-- /.badge-column -->
+        </div>
+
+      </div>
+
+      <a class="next-wave" href="act1.html" aria-label="点击画面查看下一幕" tabindex="-1">
+        <span class="next-wave-ring" aria-hidden="true"></span>
+        <span class="next-wave-label" aria-hidden="true">点击画面 · 查看下一幕</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- 提示条 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

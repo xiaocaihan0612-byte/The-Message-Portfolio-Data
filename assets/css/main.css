@@ -1,0 +1,462 @@
+/* ============================================================
+   THE PERSONAL ARCHIVE — 个人作品集全局设计规范 V1.0
+   视觉灵感：《风声》 / 复古档案 / 音乐剧章节叙事
+   ============================================================ */
+
+:root {
+  /* —— 色板 —— */
+  --ink: #210B0D;       /* 暗夜黑红 */
+  --crimson: #74151B;   /* 绛红 */
+  --vermilion: #A32B2B; /* 朱砂红 */
+  --paper: #DCD1B9;     /* 旧纸白 */
+  --gold: #B19A73;      /* 复古金 */
+  --leather: #594131;   /* 皮革棕 */
+
+  /* —— 派生色 —— */
+  --paper-dim: rgba(220, 209, 185, 0.72);
+  --paper-faint: rgba(220, 209, 185, 0.45);
+  --ink-deep: rgba(15, 4, 6, 0.88);
+  --gold-line: rgba(177, 154, 115, 0.38);
+  --gold-line-strong: rgba(177, 154, 115, 0.62);
+  --paper-line: rgba(220, 209, 185, 0.20);
+
+  /* —— 字体栈 —— */
+  --f-serif: "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+  --f-sans: "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  --f-display: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --f-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+
+  /* —— 布局 —— */
+  --nav-h: 64px;
+  --max-w: 1280px;
+  --gutter: clamp(20px, 5vw, 72px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Reset / Base ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--f-sans);
+  font-weight: 300;
+  color: var(--paper);
+  background-color: var(--ink);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+button {
+  font: inherit; color: inherit;
+  background: none; border: none; cursor: pointer;
+}
+
+::selection { background: var(--vermilion); color: var(--paper); }
+
+/* ---------- 全站纹理叠加（划痕 / 胶片颗粒 / 暗角） ---------- */
+.texture-overlay {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 2000;
+}
+.texture-grain {
+  background-image: url("../img/grain-1.png");
+  background-size: 560px;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+}
+.texture-scratch {
+  background-image: url("../img/scratch-1.png");
+  background-size: 1000px;
+  background-position: center top;
+  opacity: 0.05;
+}
+.vignette {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 1500;
+  background: radial-gradient(ellipse 118% 96% at 50% 42%, transparent 52%, rgba(12, 2, 4, 0.42) 100%);
+}
+
+/* ---------- 固定导航（常黑不透明，始终可见） ---------- */
+#site-nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  display: flex; align-items: center; gap: clamp(16px, 3vw, 40px);
+  padding: 0 var(--gutter);
+  z-index: 1000;
+  background: #131010;
+  border-bottom: 1px solid rgba(220, 209, 185, 0.10);
+}
+
+.nav-brand {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: 0.14em;
+  color: var(--paper);
+  white-space: nowrap;
+}
+.nav-brand .brand-dot { color: var(--vermilion); }
+
+.nav-links {
+  display: flex; align-items: center;
+  gap: clamp(10px, 1.8vw, 26px);
+  margin-left: auto;
+}
+.nav-links a {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--paper-dim);
+  padding: 6px 2px;
+  position: relative;
+  transition: color 0.3s ease;
+  white-space: nowrap;
+}
+.nav-links a::after {
+  content: "";
+  position: absolute; left: 0; bottom: 0;
+  width: 100%; height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-out);
+}
+.nav-links a:hover { color: var(--paper); }
+.nav-links a:hover::after { transform: scaleX(1); }
+.nav-links a.active { color: var(--paper); }
+.nav-links a.active::after { transform: scaleX(1); background: var(--vermilion); }
+.nav-resume {
+  flex: none;
+  padding: 7px 11px;
+  border: 1px solid var(--gold-line-strong);
+  color: var(--paper);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.nav-resume:hover, .nav-resume:focus-visible {
+  background: rgba(177, 154, 115, 0.14);
+  border-color: var(--gold);
+}
+
+/* 简历版本选择：点击「查看简历」展开两个方向 */
+.resume-menu { position: relative; flex: none; }
+.resume-menu > .nav-resume {
+  display: block;
+  cursor: pointer;
+  list-style: none;
+}
+.resume-menu > .nav-resume::-webkit-details-marker { display: none; }
+.resume-menu[open] > .nav-resume {
+  background: rgba(177, 154, 115, 0.14);
+  border-color: var(--gold);
+}
+.resume-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 210px;
+  padding: 6px;
+  background: #1E1917;
+  border: 1px solid var(--gold-line-strong);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  z-index: 1001;
+}
+.resume-menu-panel a {
+  display: block;
+  padding: 10px 12px;
+  color: var(--paper);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+.resume-menu-panel a:hover, .resume-menu-panel a:focus-visible {
+  background: rgba(177, 154, 115, 0.14);
+}
+
+/* 黑胶唱片音乐开关 */
+.music-toggle {
+  width: 42px; height: 42px;
+  flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  opacity: 0.9;
+  transition: opacity 0.3s ease, box-shadow 0.4s ease;
+}
+.music-toggle img {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+.music-toggle:hover { opacity: 1; }
+.music-toggle.playing {
+  box-shadow: 0 0 14px rgba(220, 209, 185, 0.28);
+}
+.music-toggle.playing img { animation: vinyl-spin 2.6s linear infinite; }
+@keyframes vinyl-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ---------- 章节通用结构 ---------- */
+.act {
+  position: relative;
+  min-height: 100vh;
+  padding: calc(var(--nav-h) + 48px) var(--gutter) 96px;
+  scroll-margin-top: var(--nav-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.act-inner {
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+}
+
+.act-chapter {
+  display: flex; align-items: baseline; gap: 18px;
+  margin-bottom: 14px;
+}
+.act-number {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1;
+  color: var(--vermilion);
+}
+.act-label {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.act-title {
+  font-family: var(--f-serif);
+  font-weight: 900;
+  font-size: clamp(30px, 4.4vw, 56px);
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  margin-bottom: 10px;
+}
+.act-rule {
+  width: 84px; height: 1px;
+  background: var(--gold);
+  margin: 26px 0 34px;
+  position: relative;
+}
+.act-rule::after {
+  content: "";
+  position: absolute; right: -7px; top: -3px;
+  width: 7px; height: 7px;
+  background: var(--vermilion);
+  transform: rotate(45deg);
+}
+
+/* 幕骨架占位状态 */
+.skeleton-note {
+  font-size: 15px;
+  color: var(--paper-dim);
+  letter-spacing: 0.06em;
+}
+.skeleton-status {
+  margin-top: 40px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+  display: inline-flex; align-items: center; gap: 12px;
+}
+.skeleton-status::before,
+.skeleton-status::after {
+  content: "";
+  width: 44px; height: 1px;
+  background: var(--gold-line);
+}
+.skeleton-card {
+  margin-top: 48px;
+  padding: 30px 34px;
+  border: 1px solid var(--paper-line);
+  color: var(--paper-faint);
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
+  max-width: 560px;
+}
+
+/* ---------- 通用按钮 ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--f-sans);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  padding: 13px 30px;
+  border: 1px solid var(--gold-line-strong);
+  color: var(--paper);
+  transition: background-color 0.35s ease, color 0.35s ease,
+              border-color 0.35s ease, transform 0.35s var(--ease-out);
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-primary {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+}
+.btn-primary:hover {
+  background: #B93A3A;
+  border-color: #B93A3A;
+}
+.btn-ghost:hover {
+  background: rgba(220, 209, 185, 0.08);
+  border-color: var(--gold);
+}
+.btn .btn-arrow { font-family: var(--f-display); font-size: 16px; }
+
+/* ---------- 提示条 ---------- */
+.toast {
+  position: fixed;
+  left: 50%; bottom: 34px;
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(23, 7, 9, 0.94);
+  border: 1px solid var(--gold-line-strong);
+  color: var(--paper);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  padding: 12px 22px;
+  z-index: 3000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s var(--ease-out);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- 导航栏「下一页」鼠标点击提示 ----------
+   页面读到底仍继续向下滚动时，弹在当前页的下一页标签下方。
+   细线 + 暗墨底 + 旧纸白字，延续《风声》复古质感，无卡片/光效/圆角。 */
+.nav-links a.is-next-hint {
+  color: var(--paper);
+  text-shadow: 0 0 10px rgba(163, 43, 43, 0.6);
+}
+.nav-links a.is-next-hint::after {
+  transform: scaleX(1);
+  height: 2px;
+  background: var(--vermilion);
+  box-shadow: 0 0 8px rgba(163, 43, 43, 0.8);
+}
+.nav-next-hint {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 2600;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  background: rgba(19, 9, 10, 0.96);
+  border: 1px solid var(--gold-line-strong);
+  color: var(--paper);
+  font-family: var(--f-serif);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -6px);
+  transition: opacity 0.35s ease, transform 0.35s var(--ease-out);
+}
+.nav-next-hint.show { opacity: 1; transform: translate(-50%, 0); }
+/* 小三角指向目标标签（水平位置由 JS 以 --nnh-arrow 校正） */
+.nav-next-hint::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: var(--nnh-arrow, 50%);
+  width: 8px; height: 8px;
+  margin-left: -4px;
+  background: rgba(19, 9, 10, 0.96);
+  border-left: 1px solid var(--gold-line-strong);
+  border-top: 1px solid var(--gold-line-strong);
+  transform: rotate(45deg);
+}
+.nnh-icon {
+  position: relative;
+  flex: none;
+  width: 17px; height: 17px;
+  color: var(--gold);
+}
+.nnh-icon svg { display: block; width: 100%; height: 100%; }
+/* 鼠标左键点击的朱砂色扩散点 */
+.nnh-ripple {
+  position: absolute;
+  top: -3px; right: -4px;
+  width: 5px; height: 5px;
+  border: 1px solid var(--vermilion);
+  border-radius: 50%;
+  animation: nnh-click 1.5s ease-out infinite;
+}
+@keyframes nnh-click {
+  0%   { transform: scale(0.6); opacity: 0.9; }
+  70%  { transform: scale(2.6); opacity: 0; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+@media (max-width: 720px) {
+  .nav-next-hint { font-size: 11px; padding: 8px 11px; gap: 7px; }
+  .nnh-icon { width: 15px; height: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nnh-ripple { animation: none; opacity: 0.8; }
+  .nav-next-hint { transition: opacity 0.2s ease; }
+}
+
+/* ---------- 幕间背景基调（骨架阶段） ---------- */
+#act1 { background: var(--paper); color: var(--ink); }
+#act1 .act-number { color: var(--vermilion); }
+#act1 .act-label { color: var(--leather); }
+#act1 .act-rule { background: var(--leather); }
+#act1 .skeleton-note { color: rgba(33, 11, 13, 0.75); }
+#act1 .skeleton-status { color: var(--leather); }
+#act1 .skeleton-card { border-color: rgba(89, 65, 49, 0.35); color: rgba(33, 11, 13, 0.6); }
+
+#act2 { background: #2A0E10; }
+#act4 { background: var(--paper); color: var(--ink); }
+#act4 .act-label { color: var(--leather); }
+#act4 .act-rule { background: var(--leather); }
+#act4 .skeleton-note { color: rgba(33, 11, 13, 0.75); }
+#act4 .skeleton-status { color: var(--leather); }
+#interlude { background: #3B1216; }
+#epilogue { background: #1E090B; }
+
+/* ---------- 响应式基础（完整适配在 Phase 5） ---------- */
+@media (max-width: 900px) {
+  .nav-links { gap: 14px; overflow-x: auto; min-width: 0; }
+  .nav-links a { font-size: 12px; }
+  .act { padding-bottom: 72px; }
+}
+@media (max-width: 600px) {
+  #site-nav { gap: 8px; padding: 0 12px; }
+  .nav-brand { font-size: 16px; letter-spacing: 0.08em; }
+  .nav-links { flex: 1; }
+  .nav-resume { font-size: 11px; padding: 6px 8px; }
+  .music-toggle { width: 34px; height: 34px; }
+  .music-toggle img { width: 28px; height: 28px; }
+}
+
+/* ---------- 动效偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001s !important;
+    transition-duration: 0.001s !important;
+  }
+}
