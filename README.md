@@ -2,9 +2,9 @@
 
 > 一封写给屏幕前你的信 —— 以音乐剧《风声》的复古美学为灵感，把个人档案、项目、成长与期待，编排成六幕可滚动探索的叙事作品集。
 
-[![GitHub Pages](https://img.shields.io/badge/在线预览-GitHub%20Pages-9c2724?style=flat-square)](https://xiaocaihan0612-byte.github.io/The-Message-Portfolio/)
+[![GitHub Pages](https://img.shields.io/badge/在线预览-GitHub%20Pages-9c2724?style=flat-square)](https://xiaocaihan0612-byte.github.io/The-Message-Portfolio-Data/)
 
-**在线预览**：https://xiaocaihan0612-byte.github.io/The-Message-Portfolio/
+**在线预览**：https://xiaocaihan0612-byte.github.io/The-Message-Portfolio-Data/
 
 ---
 
